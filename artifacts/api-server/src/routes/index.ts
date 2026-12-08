@@ -8,7 +8,7 @@ const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(authRouter);
-router.use(ramadanRouter);
 router.use(exploreRouter);
+router.use(ramadanRouter);
 
 export default router;
