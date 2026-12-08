@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
@@ -10,12 +10,19 @@ import {
   Accessibility,
   Droplets,
   Soup,
-  Crosshair,
   Navigation,
   Footprints,
   ArrowUpRight,
   X,
   Volume2,
+  MapPin,
+  Utensils,
+  ShoppingBag,
+  Fuel,
+  CheckSquare,
+  Square,
+  Sparkles,
+  RefreshCw,
 } from 'lucide-react';
 import {
   useListMasjids,
@@ -28,22 +35,38 @@ import {
   type Masjid,
 } from '@workspace/api-client-react';
 import { PageHead, Panel, Shimmer, ErrorState, Chip, inputCls } from '@/components/shell';
+import { LiveIftarMap, type MapMarkerItem } from '@/components/live-iftar-map';
 import { Switch } from '@/components/ui/switch';
 import { useAccessibility } from '@/lib/accessibility';
+import { useLiveLocation } from '@/lib/location';
 import { trackEvent } from '@/lib/analytics';
+import { cn } from '@/lib/utils';
 
-const PIN_SLOTS = [
-  { x: 105, y: 152 },
-  { x: 235, y: 88 },
-  { x: 310, y: 58 },
-  { x: 175, y: 66 },
-  { x: 280, y: 158 },
-  { x: 72, y: 78 },
+interface NearbyIftarPlace {
+  id: string;
+  name: string;
+  category: 'masjid' | 'halal_food' | 'dates_water' | 'rest_stop';
+  lat: number;
+  lng: number;
+  distanceKm: number;
+  etaMinutes: number;
+  address: string;
+  tags: string[];
+  openNowHint: string;
+}
+
+const IFTAR_CHECKLIST = [
+  { id: 'dates', label: 'Dates (Tamr) — Sunnah to break fast' },
+  { id: 'water', label: 'Bottled Water for hydration on the road' },
+  { id: 'mat', label: 'Compact travel prayer mat (Musalla)' },
+  { id: 'qasr', label: 'Travel Qasr intention (2 rakahs for Dhuhr/Asr/Isha)' },
 ];
 
 export default function Masjids() {
   const qc = useQueryClient();
   const { speak, announce } = useAccessibility();
+  const { geo, startLiveLocation, refreshAutoCity } = useLiveLocation();
+
   const [search, setSearch] = useState('');
   const [f, setF] = useState({
     verifiedOnly: false,
@@ -52,9 +75,14 @@ export default function Masjids() {
     wheelchairOnly: false,
     iftarOnly: false,
   });
-  const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [recentered, setRecentered] = useState(false);
+  const [selectedMarkerId, setSelectedMarkerId] = useState<string | null>(null);
   const [directionsMasjid, setDirectionsMasjid] = useState<Masjid | null>(null);
+  const [iftarCategory, setIftarCategory] = useState<'all' | NearbyIftarPlace['category']>('all');
+  const [showIftarFinder, setShowIftarFinder] = useState<boolean>(true);
+  const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({
+    dates: true,
+    water: true,
+  });
 
   const params = useMemo<ListMasjidsParams>(
     () => ({
@@ -70,6 +98,46 @@ export default function Masjids() {
   const prefs = useGetPreferences();
   const upd = useUpdatePreferences();
 
+  // When geo detects a real city, refresh preferences query so city label updates everywhere
+  useEffect(() => {
+    if (geo.city && prefs.data?.currentCity && geo.city !== prefs.data.currentCity) {
+      qc.invalidateQueries({ queryKey: getGetPreferencesQueryKey() });
+    }
+  }, [geo.city, prefs.data?.currentCity, qc]);
+
+  const effectiveLat = geo.lat ?? 21.4225;
+  const effectiveLng = geo.lng ?? 39.8262;
+  const liveCityLabel =
+    geo.displayName ||
+    geo.city ||
+    (prefs.data?.currentCity && prefs.data.currentCity !== 'Islamabad'
+      ? prefs.data.currentCity
+      : 'Detecting your city...');
+
+  // Query real nearby Iftar & travel places around user's live coordinates
+  const nearbyIftar = useQuery<{
+    places: NearbyIftarPlace[];
+    count: number;
+    source: string;
+  }>({
+    queryKey: ['iftar-nearby', geo.lat?.toFixed(2), geo.lng?.toFixed(2)],
+    enabled: geo.lat !== null && geo.lng !== null,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const res = await fetch(
+        `${import.meta.env.BASE_URL}api/places/iftar-nearby?lat=${encodeURIComponent(effectiveLat)}&lng=${encodeURIComponent(effectiveLng)}&radius=6000`,
+      );
+      if (!res.ok) throw new Error('Could not load nearby Iftar spots');
+      return res.json();
+    },
+  });
+
+  const filteredIftarPlaces = useMemo(() => {
+    const places = nearbyIftar.data?.places ?? [];
+    if (iftarCategory === 'all') return places;
+    return places.filter((p) => p.category === iftarCategory);
+  }, [nearbyIftar.data?.places, iftarCategory]);
+
   const filteredMasjids = useMemo(() => {
     const items = list.data ?? [];
     return [...items]
@@ -77,10 +145,41 @@ export default function Masjids() {
       .sort((a, b) => a.distanceKm - b.distanceKm);
   }, [list.data, f.wheelchairOnly, f.iftarOnly]);
 
-  const activeMasjid =
-    filteredMasjids.find((m) => m.id === selectedId) ?? filteredMasjids[0] ?? null;
+  // Combine real nearby Overpass places into live Leaflet map markers
+  const mapMarkers = useMemo<MapMarkerItem[]>(() => {
+    const fromOverpass: MapMarkerItem[] = filteredIftarPlaces.slice(0, 16).map((p) => ({
+      id: p.id,
+      name: p.name,
+      lat: p.lat,
+      lng: p.lng,
+      category: p.category,
+      subtitle: `${p.tags.join(' · ')} — ${p.address}`,
+      distanceKm: p.distanceKm,
+      etaMinutes: p.etaMinutes,
+      tags: p.tags,
+    }));
 
-  const toggleTravel = (v: boolean) =>
+    if (fromOverpass.length > 0) return fromOverpass;
+
+    // Fallback: project verified masjids around current coordinates if Overpass returned 0
+    return filteredMasjids.slice(0, 6).map((m, i) => {
+      const angle = (i * Math.PI * 2) / 6;
+      const offset = 0.012 + (i % 3) * 0.008;
+      return {
+        id: `masjid-${m.id}`,
+        name: m.name,
+        lat: effectiveLat + Math.sin(angle) * offset,
+        lng: effectiveLng + Math.cos(angle) * offset,
+        category: 'masjid',
+        subtitle: `Next: ${m.nextPrayer} at ${m.nextIqamah}`,
+        distanceKm: m.distanceKm,
+        etaMinutes: m.etaMinutes,
+      };
+    });
+  }, [filteredIftarPlaces, filteredMasjids, effectiveLat, effectiveLng]);
+
+  const toggleTravel = (v: boolean) => {
+    if (v) setShowIftarFinder(true);
     upd.mutate(
       { data: { travelMode: v } },
       {
@@ -89,10 +188,25 @@ export default function Masjids() {
           qc.invalidateQueries({ queryKey: getGetPreferencesQueryKey() });
           qc.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
           qc.invalidateQueries({ queryKey: getGetTodayPrayersQueryKey() });
-          announce(v ? 'Travel Mode turned on. Qasr guidance is active.' : 'Travel Mode turned off.');
+          announce(
+            v
+              ? 'Travel Mode turned on. Nearby Iftar spots, Halal food, and Qasr guidance are active.'
+              : 'Travel Mode turned off.',
+          );
         },
       },
     );
+  };
+
+  const openGoogleMapsToCoords = (lat: number, lng: number, label: string) => {
+    const dest = encodeURIComponent(`${lat},${lng}`);
+    window.open(
+      `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=driving`,
+      '_blank',
+      'noopener,noreferrer',
+    );
+    trackEvent('iftar_spot_directions_opened', { label });
+  };
 
   const openGoogleMaps = (m: Masjid) => {
     trackEvent('masjid_directions_opened', {
@@ -101,201 +215,280 @@ export default function Masjids() {
       wheelchair_access: m.wheelchairAccess,
     });
     const query = encodeURIComponent(`${m.name}, ${m.address}, ${m.city}`);
-    window.open(`https://www.google.com/maps/dir/?api=1&destination=${query}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://www.google.com/maps/dir/?api=1&destination=${query}&travelmode=driving`, '_blank', 'noopener,noreferrer');
   };
 
   return (
     <div>
       <PageHead
-        eyebrow="Travel Mode & Live Map"
-        title="Find a masjid nearby"
-        sub="Interactive map with live iqamah schedules, accessibility tags, and one-tap directions."
+        eyebrow="Live City · Satellite, Terrain & Traffic Map"
+        title="Masjids & Travel Iftar Finder"
+        sub="Auto-detects your current city and shows Masjids, Halal food, dates & water stops, and highway rest areas to open your fast."
       />
 
-      <Panel className="mb-5 flex flex-wrap items-center gap-4">
-        <Plane className="h-5 w-5 text-accent" />
-        <div className="flex-1 min-w-[200px]">
-          <div className="font-medium">Travel Mode (Musafir)</div>
-          <div className="text-xs text-muted-foreground">
-            {prefs.data
-              ? `Currently in ${prefs.data.currentCity} · Qasr threshold ${prefs.data.travelDistanceKm} km`
-              : 'Loading preferences'}
+      {/* Live Detected City + Travel Mode Banner */}
+      <Panel className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-[220px]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary shrink-0">
+            <MapPin className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-sm">{liveCityLabel}</span>
+              <span className="rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
+                {geo.source === 'gps'
+                  ? 'Live GPS'
+                  : geo.source === 'ip'
+                    ? 'Auto-Detected'
+                    : geo.status === 'detecting'
+                      ? 'Detecting...'
+                      : 'Ready'}
+              </span>
+            </div>
+            <div className="text-xs text-muted-foreground mt-0.5">
+              {geo.qiblaBearingDeg !== null && geo.makkahDistanceKm !== null
+                ? `Qibla ${geo.qiblaBearingDeg.toFixed(1)}° · ${Math.round(geo.makkahDistanceKm).toLocaleString()} km to Makkah`
+                : 'Click Use Exact GPS for street-level accuracy'}
+            </div>
           </div>
         </div>
-        <Switch
-          checked={!!prefs.data?.travelMode}
-          disabled={!prefs.data || upd.isPending}
-          onCheckedChange={toggleTravel}
-          data-testid="switch-travel-mode"
-        />
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => void refreshAutoCity()}
+            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs hover:border-accent cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Refresh City
+          </button>
+
+          <div className="flex items-center gap-2.5 rounded-2xl border border-border/70 bg-muted/40 px-3.5 py-2">
+            <Plane className="h-4 w-4 text-accent" />
+            <div className="text-xs">
+              <div className="font-medium leading-tight">Travel Mode (Musafir)</div>
+              <div className="text-[11px] text-muted-foreground">
+                Qasr {prefs.data?.travelDistanceKm ?? 78} km · Open Fast Map
+              </div>
+            </div>
+            <Switch
+              checked={!!prefs.data?.travelMode}
+              disabled={!prefs.data || upd.isPending}
+              onCheckedChange={toggleTravel}
+              data-testid="switch-travel-mode"
+            />
+          </div>
+        </div>
       </Panel>
 
-      {/* Interactive Masjid Map Card */}
-      <motion.section
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        aria-label="Interactive map of nearby masjids"
-        className="relative mb-6 h-[240px] md:h-[275px] overflow-hidden rounded-3xl border border-card-border shadow-sm"
-      >
-        <svg
-          className="absolute inset-0 h-full w-full"
-          viewBox="0 0 420 240"
-          preserveAspectRatio="xMidYMid slice"
-          role="img"
-          aria-label="Interactive street map displaying nearby masjid markers"
-        >
-          <rect width="420" height="240" fill="#ECEAE0" />
-          {/* Parkland & urban blocks */}
-          <rect x="26" y="24" width="76" height="42" rx="8" fill="#DDE6D8" />
-          <rect x="305" y="135" width="90" height="62" rx="10" fill="#DDE6D8" />
-          {/* Street grid */}
-          <path
-            d="M0 36 420 88M0 122 420 26M0 210 420 140M56 0 18 240M158 0 128 240M285 0 250 240M384 0 348 240"
-            stroke="#FAF8F2"
-            strokeWidth="14"
-          />
-          <path
-            d="M0 36 420 88M0 122 420 26M0 210 420 140M56 0 18 240M158 0 128 240M285 0 250 240M384 0 348 240"
-            stroke="#D8D6C8"
-            strokeWidth="1.2"
-          />
-          {/* Highlighted route path from user to selected masjid */}
-          <motion.path
-            d="M150 138 C168 124 195 106 235 88"
-            fill="none"
-            stroke="#E8944A"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeDasharray="6 6"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 1.2, ease: 'easeOut' }}
-          />
-          <text x="30" y="50" fill="#7D8779" fontSize="9" fontFamily="sans-serif" letterSpacing="1.2">
-            {prefs.data?.currentCity?.toUpperCase() ?? 'LAHORE'}
-          </text>
-          <text x="290" y="218" fill="#7D8779" fontSize="8" fontFamily="sans-serif" letterSpacing="0.8">
-            MAIN BOULEVARD
-          </text>
+      {/* Real Interactive Leaflet Map with Street / Satellite / Terrain / Traffic */}
+      <LiveIftarMap
+        centerLat={effectiveLat}
+        centerLng={effectiveLng}
+        cityLabel={liveCityLabel}
+        markers={mapMarkers}
+        selectedId={selectedMarkerId}
+        onSelectMarker={(id) => setSelectedMarkerId(id)}
+        onRecenterGps={startLiveLocation}
+        isWatchingGps={geo.status === 'watching'}
+        travelMode={!!prefs.data?.travelMode}
+      />
 
-          {/* Pulsing User Location */}
-          <g transform="translate(150 138)">
-            <motion.circle
-              r="22"
-              fill="#262A56"
-              initial={{ opacity: 0.25, scale: 0.6 }}
-              animate={{ opacity: [0.28, 0.05, 0.28], scale: [0.7, 1.25, 0.7] }}
-              transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-            />
-            <circle r="7" fill="#262A56" stroke="#FFFFFF" strokeWidth="2.5" />
-            <circle r="2.2" fill="#E8944A" />
-          </g>
-
-          {/* Interactive Masjid Pins */}
-          {filteredMasjids.slice(0, PIN_SLOTS.length).map((m, idx) => {
-            const slot = PIN_SLOTS[idx];
-            const isSelected = activeMasjid?.id === m.id;
-            return (
-              <g
-                key={m.id}
-                transform={`translate(${slot.x} ${slot.y})`}
-                onClick={() => {
-                  setSelectedId(m.id);
-                  announce(`Selected ${m.name}, ${m.distanceKm.toFixed(1)} kilometers away. Next prayer ${m.nextPrayer} at ${m.nextIqamah}.`);
-                }}
-                className="cursor-pointer"
-                role="button"
-                tabIndex={0}
-                aria-label={`Select ${m.name} on map`}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') setSelectedId(m.id);
-                }}
-              >
-                {isSelected && (
-                  <motion.circle
-                    r="18"
-                    fill="#E8944A"
-                    initial={{ opacity: 0.35, scale: 0.7 }}
-                    animate={{ opacity: [0.35, 0.08, 0.35], scale: [0.85, 1.3, 0.85] }}
-                    transition={{ duration: 1.8, repeat: Infinity }}
-                  />
-                )}
-                <path
-                  d="M0 15c-1.8-2.6-10-9.6-10-15a10 10 0 1 1 20 0c0 5.4-8.2 12.4-10 15Z"
-                  fill={isSelected ? '#E8944A' : '#23274D'}
-                  stroke="#FFFFFF"
-                  strokeWidth="1.8"
-                />
-                <circle cy="-1" r="6" fill="#FAF8F2" />
-                <text y="2.2" textAnchor="middle" fill="#1F2344" fontSize="8" fontWeight="700" fontFamily="sans-serif">
-                  {idx + 1}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-
-        {/* Top-left Location Badge */}
-        <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full border border-white/70 bg-card/90 px-3 py-1.5 text-[11px] font-medium shadow-sm backdrop-blur-md">
-          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-          {prefs.data?.currentCity ?? 'Lahore'} · {filteredMasjids.length} masjids
+      {/* Travel Mode: Places to Open Your Fast & Iftar Essentials */}
+      <Panel className="mb-6 border-accent/40">
+        <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+          <div>
+            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-accent font-semibold">
+              <Sparkles className="h-3.5 w-3.5" />
+              {prefs.data?.travelMode ? 'Travel Mode Active · Open Your Fast' : 'Nearby Places to Open Your Fast'}
+            </div>
+            <h2 className="font-display text-2xl mt-1">
+              Iftar &amp; Travel Stops in {geo.city || liveCityLabel}
+            </h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Real nearby Masjids, Halal restaurants, dates &amp; water shops, and highway service stops plotted on the map above.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowIftarFinder((v) => !v)}
+            className="rounded-full border border-border px-3 py-1.5 text-xs hover:border-accent cursor-pointer"
+          >
+            {showIftarFinder ? 'Hide Iftar Panel' : 'Show Iftar Panel'}
+          </button>
         </div>
 
-        {/* Bottom-right Recenter Button */}
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.92 }}
-          onClick={() => {
-            setRecentered(true);
-            setSelectedId(filteredMasjids[0]?.id ?? null);
-            setTimeout(() => setRecentered(false), 1800);
-          }}
-          className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full border border-card-border bg-card/95 px-3 py-1.5 text-xs font-medium shadow-md backdrop-blur-md"
-        >
-          <Crosshair className="h-3.5 w-3.5 text-accent" />
-          {recentered ? 'Centered' : 'Recenter'}
-        </motion.button>
-
-        {/* Floating Active Masjid Mini-Overlay */}
-        <AnimatePresence mode="wait">
-          {activeMasjid && (
-            <motion.div
-              key={activeMasjid.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8 }}
-              className="absolute bottom-3 left-3 max-w-[230px] sm:max-w-xs rounded-2xl border border-card-border bg-card/95 px-3.5 py-2.5 shadow-lg backdrop-blur-md"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="font-display text-sm font-semibold truncate">{activeMasjid.name}</div>
-                <span className="font-mono text-[11px] text-accent shrink-0">
-                  {activeMasjid.distanceKm.toFixed(1)} km
-                </span>
+        {showIftarFinder && (
+          <div className="space-y-4">
+            {/* Sunnah Iftar Dua + Travel Essentials Checklist */}
+            <div className="grid md:grid-cols-2 gap-3">
+              <div className="rounded-2xl bg-muted/60 p-4 border border-border/60">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] uppercase tracking-wider font-semibold text-accent">
+                    Dua When Opening Fast (Iftar)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      speak(
+                        'Allahumma laka sumtu wa ala rizqika aftartu. O Allah, for You I have fasted, and with Your provision I break my fast.',
+                      )
+                    }
+                    className="inline-flex items-center gap-1 rounded-full bg-background px-2.5 py-1 text-[11px] border border-border hover:border-accent cursor-pointer"
+                  >
+                    <Volume2 className="h-3 w-3 text-accent" /> Listen
+                  </button>
+                </div>
+                <p className="font-arabic text-xl text-right mt-2 leading-loose" dir="rtl">
+                  اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  &ldquo;O Allah, for You I have fasted, and with Your provision I break my fast.&rdquo;
+                </p>
               </div>
-              <div className="text-[11px] text-muted-foreground mt-0.5">
-                Next: <b>{activeMasjid.nextPrayer}</b> at {activeMasjid.nextIqamah}
-              </div>
-              <button
-                type="button"
-                onClick={() => setDirectionsMasjid(activeMasjid)}
-                className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-accent hover:underline"
-              >
-                <Navigation className="h-3 w-3" /> Route &amp; Directions
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.section>
 
-      {/* Search & Accessibility Filter Chips */}
-      <div className="flex flex-col gap-3 mb-6">
-        <div className="relative">
-          <Search className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
+              <div className="rounded-2xl bg-muted/60 p-4 border border-border/60">
+                <div className="text-[11px] uppercase tracking-wider font-semibold text-accent mb-2">
+                  Traveler&apos;s Open-Fast Essentials
+                </div>
+                <div className="space-y-1.5">
+                  {IFTAR_CHECKLIST.map((item) => {
+                    const checked = !!checkedItems[item.id];
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() =>
+                          setCheckedItems((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
+                        }
+                        className="flex items-center gap-2 text-xs text-left w-full hover:text-foreground cursor-pointer"
+                      >
+                        {checked ? (
+                          <CheckSquare className="h-4 w-4 text-emerald-600 shrink-0" />
+                        ) : (
+                          <Square className="h-4 w-4 text-muted-foreground shrink-0" />
+                        )}
+                        <span className={cn(checked && 'line-through opacity-70')}>{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Category Filter Pills for Open-Fast Places */}
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: 'all', label: 'All Open-Fast Spots', icon: MapPin },
+                  { id: 'masjid', label: 'Masjids (Iftar)', icon: Soup },
+                  { id: 'halal_food', label: 'Halal Food & Cafes', icon: Utensils },
+                  { id: 'dates_water', label: 'Dates & Water Stops', icon: ShoppingBag },
+                  { id: 'rest_stop', label: 'Travel Rest Stops', icon: Fuel },
+                ] as const
+              ).map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setIftarCategory(id)}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium border transition cursor-pointer',
+                    iftarCategory === id
+                      ? 'bg-primary text-primary-foreground border-primary'
+                      : 'bg-background border-border hover:border-accent',
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {/* Real Nearby Open-Fast Results */}
+            {nearbyIftar.isLoading ? (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {[0, 1, 2].map((i) => (
+                  <Shimmer key={i} className="h-28" />
+                ))}
+              </div>
+            ) : filteredIftarPlaces.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-border p-5 text-center text-xs text-muted-foreground">
+                No spots matched this category within 6 km of {liveCityLabel}. Switch to &ldquo;All Open-Fast Spots&rdquo; or click{' '}
+                <button type="button" onClick={startLiveLocation} className="text-accent underline cursor-pointer">
+                  Use Exact GPS
+                </button>
+                .
+              </div>
+            ) : (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {filteredIftarPlaces.slice(0, 9).map((place, idx) => {
+                  const selected = selectedMarkerId === place.id;
+                  return (
+                    <div
+                      key={place.id}
+                      onClick={() => setSelectedMarkerId(place.id)}
+                      className={cn(
+                        'rounded-2xl border p-3.5 transition cursor-pointer flex flex-col justify-between gap-2',
+                        selected
+                          ? 'border-accent bg-accent/10 ring-1 ring-accent/30'
+                          : 'border-border bg-background/70 hover:border-accent/60',
+                      )}
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="font-medium text-sm leading-snug flex items-center gap-1.5">
+                            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-mono shrink-0">
+                              {idx + 1}
+                            </span>
+                            <span className="line-clamp-1">{place.name}</span>
+                          </div>
+                          <span className="font-mono text-xs text-accent shrink-0">
+                            {place.distanceKm.toFixed(1)} km
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-muted-foreground mt-1 line-clamp-1">
+                          {place.address}
+                        </div>
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {place.tags.map((t) => (
+                            <span
+                              key={t}
+                              className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-foreground/80"
+                            >
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between pt-2 border-t border-border/50 text-[11px]">
+                        <span className="text-muted-foreground">~{place.etaMinutes} min drive</span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openGoogleMapsToCoords(place.lat, place.lng, place.name);
+                          }}
+                          className="inline-flex items-center gap-1 font-semibold text-primary hover:underline cursor-pointer"
+                        >
+                          Navigate <ArrowUpRight className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+      </Panel>
+
+      {/* Search & Accessibility Filters for Partner Masjids */}
+      <div className="mb-5 flex flex-col md:flex-row gap-3">
+        <div className="relative flex-1">
+          <Search className="h-4 w-4 text-muted-foreground absolute left-3.5 top-3" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by masjid name or city"
+            placeholder="Search verified partner masjids by name, city, or street..."
             className={inputCls + ' pl-10'}
             data-testid="input-search-masjid"
           />
@@ -359,7 +552,7 @@ export default function Masjids() {
         </div>
       </div>
 
-      {/* Masjid List */}
+      {/* Partner Masjid Directory */}
       {list.isLoading ? (
         <div className="grid md:grid-cols-2 gap-4">
           {[0, 1, 2, 3].map((i) => (
@@ -377,126 +570,115 @@ export default function Masjids() {
         </div>
       ) : (
         <div className="grid md:grid-cols-2 gap-4">
-          {filteredMasjids.map((m, i) => {
-            const isSelected = activeMasjid?.id === m.id;
-            return (
-              <Panel
-                key={m.id}
-                delay={i * 45}
-                className={
-                  isSelected
-                    ? 'border-accent ring-1 ring-accent/30 transition-all'
-                    : 'hover:border-accent/50 transition-all'
-                }
-              >
-                <div data-testid={`card-masjid-${m.id}`} onClick={() => setSelectedId(m.id)} className="cursor-pointer">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="font-display text-xl flex items-center gap-2">
-                        <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-mono">
-                          {i + 1}
-                        </span>
-                        {m.name}
-                        {m.verified && <ShieldCheck className="h-4 w-4 text-accent" />}
-                      </div>
-                      <div className="text-xs text-muted-foreground mt-0.5">
-                        {m.address}, {m.city}
-                      </div>
+          {filteredMasjids.map((m, i) => (
+            <Panel
+              key={m.id}
+              delay={i * 45}
+              className="hover:border-accent/50 transition-all"
+            >
+              <div data-testid={`card-masjid-${m.id}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="font-display text-xl flex items-center gap-2">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-mono">
+                        {i + 1}
+                      </span>
+                      {m.name}
+                      {m.verified && <ShieldCheck className="h-4 w-4 text-accent" />}
                     </div>
-                    <div className="text-right font-mono text-sm shrink-0">
-                      {m.distanceKm.toFixed(1)} km
-                      <div className="text-xs text-muted-foreground">{m.etaMinutes} min</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">
+                      {m.address}, {m.city}
                     </div>
                   </div>
-
-                  <div className="mt-4 rounded-xl bg-muted px-4 py-3 flex items-center justify-between text-sm">
-                    <span>
-                      Next · <b>{m.nextPrayer}</b>
-                    </span>
-                    <span className="font-mono">{m.nextIqamah}</span>
-                  </div>
-
-                  <div className="mt-2 grid grid-cols-6 text-center text-[11px] font-mono text-muted-foreground">
-                    {[
-                      ['Fajr', m.fajrIqamah],
-                      ['Dhuhr', m.dhuhrIqamah],
-                      ['Asr', m.asrIqamah],
-                      ['Magh', m.maghribIqamah],
-                      ['Isha', m.ishaIqamah],
-                      ['Tarw', m.taraweehTime],
-                    ].map(([k, v]) => (
-                      <div key={k}>
-                        <div className="uppercase opacity-70">{k}</div>
-                        <div className="text-foreground">{v}</div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                    {m.womenHall && (
-                      <span className="flex items-center gap-1">
-                        <Users className="h-3.5 w-3.5" />
-                        Women&apos;s hall
-                      </span>
-                    )}
-                    {m.parking && (
-                      <span className="flex items-center gap-1">
-                        <Car className="h-3.5 w-3.5" />
-                        Parking
-                      </span>
-                    )}
-                    {m.wuduArea && (
-                      <span className="flex items-center gap-1">
-                        <Droplets className="h-3.5 w-3.5" />
-                        Wudu
-                      </span>
-                    )}
-                    {m.wheelchairAccess && (
-                      <span className="flex items-center gap-1 text-accent font-medium">
-                        <Accessibility className="h-3.5 w-3.5" />
-                        Wheelchair OK
-                      </span>
-                    )}
-                    {m.iftarMeal && (
-                      <span className="flex items-center gap-1">
-                        <Soup className="h-3.5 w-3.5" />
-                        Iftar meal
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between gap-2">
-                    <span className="text-xs text-muted-foreground">{m.taraweehRakahs} rakah taraweeh</span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        aria-label={`Read ${m.name} details aloud`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          speak(
-                            `${m.name}, ${m.address}. ${m.distanceKm.toFixed(1)} kilometers away. Next congregation is ${m.nextPrayer} at ${m.nextIqamah}. ${m.wheelchairAccess ? 'Wheelchair accessible.' : ''} ${m.womenHall ? 'Has a women prayer hall.' : ''}`,
-                          );
-                        }}
-                        className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs hover:border-accent"
-                      >
-                        <Volume2 className="h-3.5 w-3.5" /> Listen
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setDirectionsMasjid(m);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground"
-                      >
-                        <Navigation className="h-3 w-3" /> Directions
-                      </button>
-                    </div>
+                  <div className="text-right font-mono text-sm shrink-0">
+                    {m.distanceKm.toFixed(1)} km
+                    <div className="text-xs text-muted-foreground">{m.etaMinutes} min</div>
                   </div>
                 </div>
-              </Panel>
-            );
-          })}
+
+                <div className="mt-4 rounded-xl bg-muted px-4 py-3 flex items-center justify-between text-sm">
+                  <span>
+                    Next · <b>{m.nextPrayer}</b>
+                  </span>
+                  <span className="font-mono">{m.nextIqamah}</span>
+                </div>
+
+                <div className="mt-2 grid grid-cols-6 text-center text-[11px] font-mono text-muted-foreground">
+                  {[
+                    ['Fajr', m.fajrIqamah],
+                    ['Dhuhr', m.dhuhrIqamah],
+                    ['Asr', m.asrIqamah],
+                    ['Magh', m.maghribIqamah],
+                    ['Isha', m.ishaIqamah],
+                    ['Tarw', m.taraweehTime],
+                  ].map(([k, v]) => (
+                    <div key={k}>
+                      <div className="uppercase opacity-70">{k}</div>
+                      <div className="text-foreground">{v}</div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                  {m.womenHall && (
+                    <span className="flex items-center gap-1">
+                      <Users className="h-3.5 w-3.5" />
+                      Women&apos;s hall
+                    </span>
+                  )}
+                  {m.parking && (
+                    <span className="flex items-center gap-1">
+                      <Car className="h-3.5 w-3.5" />
+                      Parking
+                    </span>
+                  )}
+                  {m.wuduArea && (
+                    <span className="flex items-center gap-1">
+                      <Droplets className="h-3.5 w-3.5" />
+                      Wudu
+                    </span>
+                  )}
+                  {m.wheelchairAccess && (
+                    <span className="flex items-center gap-1 text-accent font-medium">
+                      <Accessibility className="h-3.5 w-3.5" />
+                      Wheelchair OK
+                    </span>
+                  )}
+                  {m.iftarMeal && (
+                    <span className="flex items-center gap-1">
+                      <Soup className="h-3.5 w-3.5" />
+                      Iftar meal
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between gap-2">
+                  <span className="text-xs text-muted-foreground">{m.taraweehRakahs} rakah taraweeh</span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      aria-label={`Read ${m.name} details aloud`}
+                      onClick={() =>
+                        speak(
+                          `${m.name}, ${m.address}. ${m.distanceKm.toFixed(1)} kilometers away. Next congregation is ${m.nextPrayer} at ${m.nextIqamah}. ${m.wheelchairAccess ? 'Wheelchair accessible.' : ''} ${m.womenHall ? 'Has a women prayer hall.' : ''}`,
+                        )
+                      }
+                      className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs hover:border-accent cursor-pointer"
+                    >
+                      <Volume2 className="h-3.5 w-3.5" /> Listen
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDirectionsMasjid(m)}
+                      className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground cursor-pointer"
+                    >
+                      <Navigation className="h-3 w-3" /> Directions
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </Panel>
+          ))}
         </div>
       )}
 
@@ -532,7 +714,7 @@ export default function Masjids() {
                   type="button"
                   aria-label="Close route sheet"
                   onClick={() => setDirectionsMasjid(null)}
-                  className="rounded-full p-1.5 hover:bg-muted"
+                  className="rounded-full p-1.5 hover:bg-muted cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -566,9 +748,9 @@ export default function Masjids() {
               <button
                 type="button"
                 onClick={() => openGoogleMaps(directionsMasjid)}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3 text-sm font-medium text-primary-foreground"
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3 text-sm font-medium text-primary-foreground cursor-pointer"
               >
-                Open in Google Maps <ArrowUpRight className="h-4 w-4" />
+                Open in Google Maps (Live Traffic) <ArrowUpRight className="h-4 w-4" />
               </button>
             </motion.div>
           </motion.div>

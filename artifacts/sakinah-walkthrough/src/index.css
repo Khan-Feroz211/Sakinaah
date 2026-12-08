@@ -1,0 +1,94 @@
+@import 'tailwindcss';
+
+/* REPLACE THESE -- define your own palette and fonts for each video */
+:root {
+  --color-primary: #f0a04b;
+  --color-secondary: #9aa3d6;
+  --color-accent: #f0a04b;
+  --color-bg-light: #f6efe4;
+  --color-bg-dark: #0e1330;
+  --color-bg-muted: #1b2148;
+  --color-text-primary: #f6efe4;
+  --color-text-secondary: #c3c7e6;
+  --color-text-muted: #8a90b8;
+  --color-text-inverse: #0e1330;
+  --color-success: #7cc4a4;
+  --color-warning: #f0a04b;
+  --color-error: #e0704a;
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+@theme inline {
+  --color-primary: var(--color-primary);
+  --color-secondary: var(--color-secondary);
+  --color-accent: var(--color-accent);
+  --color-bg-light: var(--color-bg-light);
+  --color-bg-dark: var(--color-bg-dark);
+  --color-bg-muted: var(--color-bg-muted);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-muted: var(--color-text-muted);
+  --color-text-inverse: var(--color-text-inverse);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-error: var(--color-error);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+}
+
+body {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.video-media-frame {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+.video-media-frame > :is(img, video) {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  width: 100%;
+}
+
+.video-media-frame[data-media-fit='contain'] > :is(img, video) {
+  object-fit: contain;
+}
+
+.video-media-frame[data-media-position='top'] > :is(img, video) {
+  object-position: top;
+}
+
+.video-media-frame[data-media-position='right'] > :is(img, video) {
+  object-position: right;
+}
+
+.video-media-frame[data-media-position='bottom'] > :is(img, video) {
+  object-position: bottom;
+}
+
+.video-media-frame[data-media-position='left'] > :is(img, video) {
+  object-position: left;
+}
+
+.serif { font-family: var(--font-display); letter-spacing: -0.01em; }
+.mono { font-family: var(--font-mono); }
+.arabic { font-family: 'Amiri', serif; }
+.urdu { font-family: 'Noto Nastaliq Urdu', serif; }
+.glass { background: rgba(20,25,58,0.82); border: 1px solid rgba(246,239,228,0.12); box-shadow: 0 2vw 5vw rgba(8,10,30,0.45); }
+.grain::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.07;
+  background-image: radial-gradient(rgba(255,255,255,.6) 1px, transparent 1px); background-size: 3px 3px; }
+@keyframes twinkle { 0%,100%{opacity:.25} 50%{opacity:1} }
+@keyframes pulse-ring { 0%{transform:scale(.6);opacity:.8} 100%{transform:scale(2.6);opacity:0} }
+@keyframes wave { 0%,100%{transform:scaleY(.25)} 50%{transform:scaleY(1)} }

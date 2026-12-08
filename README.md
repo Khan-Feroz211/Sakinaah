@@ -18,9 +18,10 @@
 - Smooth Framer Motion choreography on Sign In and Create Account: spring-animated segmented tab pill, animated prayer-sky sanctuary backdrop, expanding fields, and live password-strength indicator.
 - Complete per-user data isolation for fasting logs, prayer check-ins, preferences, and support tickets.
 
-### 3. Real-Time GPS Location, Qibla Compass & Travel Mode (Qasr)
-- One-tap **Use Live GPS** tracks real-time device coordinates via Geolocation API.
-- Computes live spherical-trigonometry **Qibla bearing from true north** and real-time **distance to Makkah (Kaaba)**.
+### 3. Real-Time Automatic City Detection, Qibla Compass & Travel Mode (Qasr)
+- Automatically detects your current city on load via live GPS (or instant IP geolocation fallback) — switching prayer times, Qibla bearing, distance to Makkah, and map centering automatically to whichever city you are in.
+- **Interactive Satellite, Terrain & Traffic Map**: Powered by Leaflet with instant layer switching (**Street**, **Satellite**, **Terrain**, and **Traffic flow corridors**) plus 1-tap Google Maps Live Traffic navigation.
+- **Travel Iftar Finder ("Open Your Fast Nearby")**: When traveling, plots real nearby **Masjids**, **Halal Food & Cafés**, **Dates & Water / Grocery Stops**, and **Highway Rest Stops** around your live coordinates with distance, ETA, Sunnah Iftar dua, and a traveler's open-fast checklist.
 - **Travel Mode (Musafir)** applies Hanafi or Shafi Qasr rules (shortening 4-rakah Dhuhr, Asr, and Isha to 2 rakahs) with an interactive Qasr Fiqh modal.
 
 ### 4. Universal Accessibility & Islamic Sign Language Companion
@@ -41,10 +42,10 @@
   - **Bahasa Melayu / Indonesian** (LTR)
   - **Français / French** (LTR)
 
-### 6. Namaz Alarms, Interactive Masjid Map & Quran/Hadith/Video Library
+### 6. Complete Holy Quran (All 114 Surahs), Namaz Alarms & Masjid Partner Portal
+- **Complete Holy Quran (All 114 Surahs)**: Searchable 114-Surah directory (Al-Fatiha to An-Nas) with Makki/Madani filters, full Uthmani Arabic script, English Sahih International translation, transliteration, Juz/Page/Sajda tags, persistent Ayah bookmarks, per-ayah audio, and full-surah recitation across 5 renowned Qaris (`0.75x`, `1x`, `1.25x`).
 - **Prayer Alarms**: Per-prayer alarm toggles with custom lead times (At Adhan, 5/10/15 min before), 4 Adhan reciters (Makkah, Madinah, Mishary Alafasy, Abdul Basit), and browser notifications.
-- **Interactive Masjid Map**: Live street map with pulsing user location, clickable numbered masjid pins, verified & accessibility filters (Wheelchair Accessible, Women's Hall, Parking, Iftar Meal), and one-tap Google Maps directions.
-- **Quran, Hadith & Video Library**: Stream Ramadan surahs across 5 renowned Qaris with playback speed control (`0.75x`, `1x`, `1.25x`), searchable authentic Hadith with daily reminders, and curated Ramadan video guides with accessible transcripts.
+- **Hadith & Video Library**: Searchable authentic Hadith with daily reminders and curated Ramadan video guides with accessible transcripts.
 - **Daily Quran Reflection**: Live verse of the day powered by the Quran Foundation API with offline fallback.
 - **Masjid Partner Portal**: Committee dashboard to register masjids, publish Iqamah & Taraweeh schedules, and submit verification/support tickets (with ThriveDesk sync support).
 
@@ -100,7 +101,12 @@ pnpm --filter @workspace/ramadan-mobile run dev
 
 ## Product Walkthrough Video
 
-> A full animated product walkthrough video showcasing Sakinah's dynamic Fajr-to-Isha interface transitions, animated Sign In & Create Account flow, live GPS Qibla compass, Islamic Sign Language Companion, 6-language RTL switcher, and Masjid Map can be generated and exported directly as an MP4/WebM from the Sakinah Animation studio artifact.
+The full 11-scene, 54-second 16:9 animated product walkthrough video (including `SCRIPT.md`, all 11 Framer Motion scenes, interactive preview controls, and custom 54s instrumental soundtrack `public/audio/bg_music.mp3`) is included directly in this repository under [`artifacts/sakinah-walkthrough/`](artifacts/sakinah-walkthrough/).
+
+```bash
+# Preview the Sakinah Product Walkthrough video locally
+pnpm --filter @workspace/sakinah-walkthrough run dev
+```
 
 ---
 
