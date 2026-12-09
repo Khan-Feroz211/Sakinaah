@@ -50,18 +50,18 @@ interface LocationContextValue {
 }
 
 const INITIAL_GEO: LiveGeoState = {
-  lat: null,
-  lng: null,
-  city: null,
+  lat: 33.7294,
+  lng: 73.0931,
+  city: 'Islamabad',
   region: null,
   country: null,
-  displayName: null,
+  displayName: 'Islamabad · demo location',
   source: 'none',
   accuracyMeters: null,
   updatedAt: null,
   status: 'idle',
-  qiblaBearingDeg: null,
-  makkahDistanceKm: null,
+  qiblaBearingDeg: computeQiblaBearing(33.7294, 73.0931),
+  makkahDistanceKm: haversineKm(33.7294, 73.0931, KAABA_LAT, KAABA_LNG),
 };
 
 const LocationContext = createContext<LocationContextValue>({
@@ -70,22 +70,6 @@ const LocationContext = createContext<LocationContextValue>({
   stopLiveLocation: () => {},
   refreshAutoCity: async () => {},
 });
-
-const apiBase = () => `${import.meta.env.BASE_URL}api`;
-
-async function syncCityToPreferences(city: string) {
-  if (!city || city === 'Your Location') return;
-  try {
-    await fetch(`${apiBase()}/preferences`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({ currentCity: city }),
-    });
-  } catch {
-    // non-fatal if unauthenticated
-  }
-}
 
 export function LocationProvider({ children }: { children: ReactNode }) {
   const [geo, setGeo] = useState<LiveGeoState>(() => {
@@ -117,8 +101,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   });
 
   const watchIdRef = useRef<number | null>(null);
-  const lastSyncedCityRef = useRef<string | null>(null);
-
   const persistGeo = useCallback((next: LiveGeoState) => {
     try {
       localStorage.setItem(
@@ -141,36 +123,13 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const resolveCityForCoords = useCallback(
     async (lat: number, lng: number, accuracy: number | null, status: LiveGeoState['status'], source: 'gps' | 'ip') => {
       const updatedAt = new Date().toISOString();
-      let city: string | null = null;
-      let region: string | null = null;
-      let country: string | null = null;
-      let displayName: string | null = null;
-
-      try {
-        const res = await fetch(`${apiBase()}/geo/resolve?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`);
-        if (res.ok) {
-          const data = (await res.json()) as {
-            city?: string;
-            region?: string;
-            country?: string;
-            displayName?: string;
-          };
-          city = data.city ?? null;
-          region = data.region ?? null;
-          country = data.country ?? null;
-          displayName = data.displayName ?? data.city ?? null;
-        }
-      } catch {
-        // fallback to coords
-      }
-
       const next: LiveGeoState = {
         lat,
         lng,
-        city,
-        region,
-        country,
-        displayName: displayName ?? `${lat.toFixed(2)}°, ${lng.toFixed(2)}°`,
+        city: null,
+        region: null,
+        country: null,
+        displayName: `${lat.toFixed(2)}°, ${lng.toFixed(2)}° · GPS`,
         source,
         accuracyMeters: accuracy !== null ? Math.round(accuracy) : null,
         updatedAt,
@@ -181,57 +140,13 @@ export function LocationProvider({ children }: { children: ReactNode }) {
 
       persistGeo(next);
       setGeo(next);
-
-      if (city && city !== lastSyncedCityRef.current) {
-        lastSyncedCityRef.current = city;
-        void syncCityToPreferences(city);
-      }
     },
     [persistGeo],
   );
 
   const refreshAutoCity = useCallback(async () => {
-    setGeo((prev) => ({ ...prev, status: prev.status === 'watching' ? 'watching' : 'detecting' }));
-    try {
-      const res = await fetch(`${apiBase()}/geo/resolve`);
-      if (res.ok) {
-        const data = (await res.json()) as {
-          city?: string;
-          region?: string;
-          country?: string;
-          displayName?: string;
-          lat?: number | null;
-          lng?: number | null;
-        };
-        if (typeof data.lat === 'number' && typeof data.lng === 'number') {
-          const next: LiveGeoState = {
-            lat: data.lat,
-            lng: data.lng,
-            city: data.city ?? null,
-            region: data.region ?? null,
-            country: data.country ?? null,
-            displayName: data.displayName ?? data.city ?? null,
-            source: 'ip',
-            accuracyMeters: null,
-            updatedAt: new Date().toISOString(),
-            status: 'idle',
-            qiblaBearingDeg: computeQiblaBearing(data.lat, data.lng),
-            makkahDistanceKm: haversineKm(data.lat, data.lng, KAABA_LAT, KAABA_LNG),
-          };
-          persistGeo(next);
-          setGeo(next);
-          if (data.city && data.city !== lastSyncedCityRef.current) {
-            lastSyncedCityRef.current = data.city;
-            void syncCityToPreferences(data.city);
-          }
-          return;
-        }
-      }
-    } catch {
-      // ignore
-    }
-    setGeo((prev) => ({ ...prev, status: prev.status === 'detecting' ? 'idle' : prev.status }));
-  }, [persistGeo]);
+    setGeo((prev) => ({ ...prev, status: prev.status === 'watching' ? 'watching' : 'idle' }));
+  }, []);
 
   const stopLiveLocation = useCallback(() => {
     if (watchIdRef.current !== null && 'geolocation' in navigator) {
@@ -244,7 +159,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const startLiveLocation = useCallback(() => {
     if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
       setGeo((prev) => ({ ...prev, status: 'unsupported' }));
-      void refreshAutoCity();
       return;
     }
     if (watchIdRef.current !== null) {
@@ -260,7 +174,6 @@ export function LocationProvider({ children }: { children: ReactNode }) {
 
     const onErr = () => {
       setGeo((prev) => ({ ...prev, status: 'denied' }));
-      void refreshAutoCity();
     };
 
     watchIdRef.current = navigator.geolocation.watchPosition(onPos, onErr, {
@@ -268,7 +181,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       maximumAge: 15000,
       timeout: 12000,
     });
-  }, [refreshAutoCity, resolveCityForCoords]);
+  }, [resolveCityForCoords]);
 
   // Auto-detect real city on first mount (tries silent GPS if already granted, else instant IP city detection)
   useEffect(() => {

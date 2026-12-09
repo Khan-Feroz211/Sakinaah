@@ -23,6 +23,11 @@ import { PageHead, Panel, Shimmer, inputCls } from '@/components/shell';
 import { useAccessibility } from '@/lib/accessibility';
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
+import {
+  mapQuranSurahEditions,
+  type QuranEditionOption,
+  type QuranSurahEdition,
+} from '@/lib/quran-data';
 
 interface QuranReciter {
   id: string;
@@ -56,7 +61,7 @@ interface AyahItem {
   page: number;
   sajda: boolean;
   arabic: string;
-  english: string;
+  translation: string;
   transliteration: string;
   audioUrl: string;
 }
@@ -207,6 +212,8 @@ export default function Library() {
   const [tab, setTab] = useState<TabKey>('quran');
   const [reciterId, setReciterId] = useState<string>(QURAN_RECITERS[0].id);
   const [selectedSurahNumber, setSelectedSurahNumber] = useState<number>(1);
+  const [translationEditionId, setTranslationEditionId] = useState('en.sahih');
+  const [transliterationEditionId, setTransliterationEditionId] = useState('en.transliteration');
   const [surahQuery, setSurahQuery] = useState('');
   const [revelationFilter, setRevelationFilter] = useState<'All' | 'Meccan' | 'Medinan'>('All');
   const [showTranslation, setShowTranslation] = useState(true);
@@ -230,27 +237,97 @@ export default function Library() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const reciter = QURAN_RECITERS.find((r) => r.id === reciterId) ?? QURAN_RECITERS[0];
 
+  const editionCatalog = useQuery<{ translations: QuranEditionOption[]; transliterations: QuranEditionOption[] }>({
+    queryKey: ['quran-edition-catalog'],
+    staleTime: 24 * 60 * 60 * 1000,
+    queryFn: async () => {
+      const [translationsResponse, transliterationsResponse] = await Promise.all([
+        fetch('https://api.alquran.cloud/v1/edition?format=text&type=translation'),
+        fetch('https://api.alquran.cloud/v1/edition?format=text&type=transliteration'),
+      ]);
+      if (!translationsResponse.ok || !transliterationsResponse.ok) {
+        throw new Error('Could not load Quran translation editions.');
+      }
+      const [translations, transliterations] = (await Promise.all([
+        translationsResponse.json(),
+        transliterationsResponse.json(),
+      ])) as [{ data: QuranEditionOption[] }, { data: QuranEditionOption[] }];
+      if (!Array.isArray(translations.data) || !Array.isArray(transliterations.data)) {
+        throw new Error('The Quran service returned an invalid edition catalog.');
+      }
+      return {
+        translations: translations.data,
+        transliterations: transliterations.data,
+      };
+    },
+  });
+  const selectedTranslationEdition = editionCatalog.data?.translations.find(
+    (edition) => edition.identifier === translationEditionId,
+  );
+  const selectedTransliterationEdition = editionCatalog.data?.transliterations.find(
+    (edition) => edition.identifier === transliterationEditionId,
+  );
+
   // Fetch all 114 Surahs
   const surahList = useQuery<{ total: number; surahs: SurahSummary[] }>({
     queryKey: ['quran-all-surahs'],
     staleTime: 24 * 60 * 60 * 1000,
     queryFn: async () => {
-      const res = await fetch(`${import.meta.env.BASE_URL}api/quran/surahs`);
+      const res = await fetch('https://api.alquran.cloud/v1/surah');
       if (!res.ok) throw new Error('Could not load 114 Surahs');
-      return res.json();
+      const response = (await res.json()) as {
+        data: Array<{
+          number: number;
+          name: string;
+          englishName: string;
+          englishNameTranslation: string;
+          numberOfAyahs: number;
+          revelationType: string;
+        }>;
+      };
+      return {
+        total: response.data.length,
+        surahs: response.data.map((surah) => ({
+          number: surah.number,
+          arabicName: surah.name,
+          englishName: surah.englishName,
+          englishTranslation: surah.englishNameTranslation,
+          numberOfAyahs: surah.numberOfAyahs,
+          revelationType: surah.revelationType,
+        })),
+      };
     },
   });
 
   // Fetch complete selected Surah (all ayahs)
   const fullSurah = useQuery<FullSurahData>({
-    queryKey: ['quran-surah-detail', selectedSurahNumber, reciter.cdnSlug],
+    queryKey: [
+      'quran-surah-detail',
+      selectedSurahNumber,
+      translationEditionId,
+      transliterationEditionId,
+      reciter.cdnSlug,
+    ],
     staleTime: 60 * 60 * 1000,
     queryFn: async () => {
+      const editionIds = [
+        'quran-uthmani',
+        translationEditionId,
+        transliterationEditionId,
+        reciter.cdnSlug,
+      ].map(encodeURIComponent);
       const res = await fetch(
-        `${import.meta.env.BASE_URL}api/quran/surahs/${selectedSurahNumber}?reciter=${encodeURIComponent(reciter.cdnSlug)}`,
+        `https://api.alquran.cloud/v1/surah/${selectedSurahNumber}/editions/${editionIds.join(',')}`,
       );
       if (!res.ok) throw new Error('Could not load Surah ayahs');
-      return res.json();
+      const response = (await res.json()) as { data: QuranSurahEdition[] };
+      if (!Array.isArray(response.data)) throw new Error('The Quran service returned invalid Surah data.');
+      const content = mapQuranSurahEditions(response.data);
+      return {
+        ...content,
+        reciter: reciter.name,
+        fullAudioUrl: `https://cdn.islamic.network/quran/audio-surah/128/${reciter.cdnSlug}/${selectedSurahNumber}.mp3`,
+      };
     },
   });
 
@@ -377,7 +454,7 @@ export default function Library() {
       <PageHead
         eyebrow="Complete Holy Quran · 114 Surahs"
         title="Quran, Hadith & Videos"
-        sub="Read and listen to all 114 Surahs in Uthmani Arabic, English translation, and transliteration across 5 Qaris, plus authentic Hadith and Ramadan guides."
+        sub="Read all 114 Surahs in Uthmani Arabic, choose a translation and transliteration edition, and listen to recitations by 5 Qaris."
       />
 
       {/* Tab Switcher */}
@@ -514,7 +591,7 @@ export default function Library() {
                 <div className="flex items-center gap-1.5 text-xs">
                   <Subtitles className="h-3.5 w-3.5 text-sidebar-primary" />
                   <span className="opacity-80">
-                    {settings.liveCaptions ? 'Live Arabic + English Captions On' : 'Full Mushaf Reader'}
+                    {settings.liveCaptions ? 'Caption preference enabled' : 'Full Mushaf Reader'}
                   </span>
                 </div>
               </div>
@@ -659,9 +736,31 @@ export default function Library() {
                         'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] border cursor-pointer',
                         showTranslation ? 'bg-primary/10 border-primary/40 text-primary font-medium' : 'border-border text-muted-foreground',
                       )}
+                      aria-pressed={showTranslation}
                     >
-                      <Languages className="h-3 w-3" /> English
+                      <Languages className="h-3 w-3" /> Translation
                     </button>
+                    <label className="flex items-center gap-1.5">
+                      <span className="sr-only">Translation edition</span>
+                      <select
+                        aria-label="Translation edition"
+                        value={translationEditionId}
+                        onChange={(event) => setTranslationEditionId(event.target.value)}
+                        disabled={!editionCatalog.data}
+                        className={cn(inputCls, 'max-w-48 py-1 text-[11px]')}
+                      >
+                        {!editionCatalog.data?.translations.some((edition) => edition.identifier === translationEditionId) && (
+                          <option value={translationEditionId} disabled>
+                            {editionCatalog.isError ? 'Translations unavailable' : 'Loading translations…'}
+                          </option>
+                        )}
+                        {editionCatalog.data?.translations.map((edition) => (
+                          <option key={edition.identifier} value={edition.identifier}>
+                            {edition.englishName} ({edition.language.toUpperCase()})
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                     <button
                       type="button"
                       onClick={() => setShowTransliteration((v) => !v)}
@@ -669,9 +768,42 @@ export default function Library() {
                         'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] border cursor-pointer',
                         showTransliteration ? 'bg-primary/10 border-primary/40 text-primary font-medium' : 'border-border text-muted-foreground',
                       )}
+                      aria-pressed={showTransliteration}
                     >
-                      Translit
+                      Transliteration
                     </button>
+                    <label className="flex items-center gap-1.5">
+                      <span className="sr-only">Transliteration edition</span>
+                      <select
+                        aria-label="Transliteration edition"
+                        value={transliterationEditionId}
+                        onChange={(event) => setTransliterationEditionId(event.target.value)}
+                        disabled={!editionCatalog.data}
+                        className={cn(inputCls, 'max-w-40 py-1 text-[11px]')}
+                      >
+                        {!editionCatalog.data?.transliterations.some(
+                          (edition) => edition.identifier === transliterationEditionId,
+                        ) && (
+                          <option value={transliterationEditionId} disabled>
+                            {editionCatalog.isError ? 'Transliteration unavailable' : 'Loading…'}
+                          </option>
+                        )}
+                        {editionCatalog.data?.transliterations.map((edition) => (
+                          <option key={edition.identifier} value={edition.identifier}>
+                            {edition.englishName} ({edition.language.toUpperCase()})
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {editionCatalog.isError && (
+                      <button
+                        type="button"
+                        onClick={() => editionCatalog.refetch()}
+                        className="text-[11px] text-accent underline"
+                      >
+                        Retry editions
+                      </button>
+                    )}
                     <div className="inline-flex items-center rounded-full border border-border overflow-hidden">
                       {(['md', 'lg', 'xl'] as const).map((sz) => (
                         <button
@@ -761,10 +893,11 @@ export default function Library() {
                                 onClick={() =>
                                   speaking
                                     ? stopSpeaking()
-                                    : speak(`Surah ${activeSurahMeta.englishName}, verse ${ayah.numberInSurah}. ${ayah.english}`)
+                                    : speak(`Surah ${activeSurahMeta.englishName}, verse ${ayah.numberInSurah}. ${ayah.translation}`)
                                 }
                                 className="rounded-full p-1.5 border border-border hover:border-accent cursor-pointer"
-                                title="Read English translation aloud"
+                                title="Read translated verse aloud"
+                                aria-label={`Read translation aloud in ${selectedTranslationEdition?.englishName ?? 'the selected language'}`}
                               >
                                 <Volume2 className="h-3.5 w-3.5 text-accent" />
                               </button>
@@ -797,14 +930,22 @@ export default function Library() {
                           </p>
 
                           {showTransliteration && ayah.transliteration && (
-                            <p className="text-xs italic text-accent mt-2.5 leading-relaxed">
+                            <p
+                              lang={selectedTransliterationEdition?.language ?? 'en'}
+                              dir="auto"
+                              className="text-xs italic text-accent mt-2.5 leading-relaxed"
+                            >
                               {ayah.transliteration}
                             </p>
                           )}
 
-                          {showTranslation && ayah.english && (
-                            <p className="text-sm text-foreground/90 mt-2 leading-relaxed">
-                              {ayah.english}
+                          {showTranslation && ayah.translation && (
+                            <p
+                              lang={selectedTranslationEdition?.language ?? 'en'}
+                              dir="auto"
+                              className="text-sm text-foreground/90 mt-2 leading-relaxed"
+                            >
+                              {ayah.translation}
                             </p>
                           )}
                         </div>

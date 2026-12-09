@@ -29,24 +29,6 @@ import { SignLanguageModal } from '@/components/sign-language-modal';
 
 import { useAuth } from '@/lib/auth';
 
-const SIDEBAR_NAV = [
-  { href: '/', label: 'Today', icon: Sun },
-  { href: '/prayers', label: 'Prayers & Alarms', icon: Clock },
-  { href: '/masjids', label: 'Masjids & Map', icon: MapPin },
-  { href: '/library', label: 'Quran, Hadith & Videos', icon: BookOpen },
-  { href: '/ramadan', label: 'Ramadan', icon: CalendarDays },
-  { href: '/portal', label: 'Partner Portal', icon: Building2 },
-  { href: '/settings', label: 'Settings', icon: Settings2 },
-];
-
-const MOBILE_NAV = [
-  { href: '/', label: 'Today', icon: Sun },
-  { href: '/prayers', label: 'Prayers', icon: Clock },
-  { href: '/masjids', label: 'Masjids', icon: MapPin },
-  { href: '/library', label: 'Library', icon: BookOpen },
-  { href: '/ramadan', label: 'Ramadan', icon: CalendarDays },
-];
-
 export function Crescent({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { ShieldCheck, Send, CloudCheck, Cloud } from 'lucide-react';
+import { ShieldCheck, Send, Cloud, CloudUpload } from 'lucide-react';
 import {
   useListMasjids, getListMasjidsQueryKey, useCreateMasjid, useUpdateMasjid,
   useListSupportTickets, getListSupportTicketsQueryKey, useCreateSupportTicket,
@@ -137,7 +137,7 @@ function Tickets() {
                 <div className="flex items-center gap-2">
                   <span className="font-medium flex-1 truncate">{t.subject}</span>
                   <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] text-secondary-foreground">{t.status}</span>
-                  {t.syncedToThriveDesk ? <CloudCheck className="h-4 w-4 text-accent" aria-label="Synced to ThriveDesk" /> : <Cloud className="h-4 w-4 opacity-40" />}
+                  {t.syncedToThriveDesk ? <CloudUpload className="h-4 w-4 text-accent" aria-label="Saved locally" /> : <Cloud className="h-4 w-4 opacity-40" />}
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">{t.category} · {new Date(t.createdAt).toLocaleDateString()}</div>
                 <p className="text-sm mt-2 line-clamp-2">{t.message}</p>

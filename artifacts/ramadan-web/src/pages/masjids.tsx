@@ -124,11 +124,30 @@ export default function Masjids() {
     enabled: geo.lat !== null && geo.lng !== null,
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
-      const res = await fetch(
-        `${import.meta.env.BASE_URL}api/places/iftar-nearby?lat=${encodeURIComponent(effectiveLat)}&lng=${encodeURIComponent(effectiveLng)}&radius=6000`,
-      );
-      if (!res.ok) throw new Error('Could not load nearby Iftar spots');
-      return res.json();
+      const examples = [
+        { id: 'demo-masjid', name: 'Sample Masjid', category: 'masjid' as const, north: 0.008, east: 0.005, address: 'Example only · verify locally' },
+        { id: 'demo-cafe', name: 'Sample Halal Cafe', category: 'halal_food' as const, north: -0.006, east: 0.009, address: 'Example only · not a real listing' },
+        { id: 'demo-market', name: 'Sample Dates & Water Stop', category: 'dates_water' as const, north: 0.004, east: -0.011, address: 'Example only · not a real listing' },
+        { id: 'demo-rest', name: 'Sample Highway Rest Stop', category: 'rest_stop' as const, north: -0.012, east: -0.004, address: 'Example only · not a real listing' },
+      ];
+      const places = examples.map((place, index) => {
+        const lat = effectiveLat + place.north;
+        const lng = effectiveLng + place.east;
+        const distanceKm = Math.hypot(place.north * 111, place.east * 85);
+        return {
+          id: place.id,
+          name: place.name,
+          category: place.category,
+          lat,
+          lng,
+          distanceKm,
+          etaMinutes: Math.max(2, Math.round(distanceKm * 3)),
+          address: place.address,
+          tags: ['local demo'],
+          openNowHint: index === 0 ? 'Sample listing' : 'Not verified',
+        };
+      });
+      return { places, count: places.length, source: 'local-demo' };
     },
   });
 
@@ -305,7 +324,7 @@ export default function Masjids() {
               Iftar &amp; Travel Stops in {geo.city || liveCityLabel}
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Real nearby Masjids, Halal restaurants, dates &amp; water shops, and highway service stops plotted on the map above.
+              Local examples only — these are not real places or verified listings. Use GPS and a trusted map before traveling.
             </p>
           </div>
           <button

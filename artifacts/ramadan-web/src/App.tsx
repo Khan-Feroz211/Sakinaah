@@ -4,6 +4,7 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { AccessibilityProvider } from '@/lib/accessibility';
+import { ToastProvider } from '@/hooks/use-toast';
 import { I18nProvider } from '@/lib/i18n';
 import { LocationProvider } from '@/lib/location';
 import { PrayerThemeProvider } from '@/lib/prayer-theme';
@@ -74,18 +75,20 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <PrayerThemeProvider>
-          <I18nProvider>
-            <LocationProvider>
-              <AccessibilityProvider>
-                <AuthProvider>
-                  <AuthGate />
-                </AuthProvider>
-                <Toaster />
-              </AccessibilityProvider>
-            </LocationProvider>
-          </I18nProvider>
-        </PrayerThemeProvider>
+        <ToastProvider>
+          <PrayerThemeProvider>
+            <I18nProvider>
+              <LocationProvider>
+                <AccessibilityProvider>
+                  <AuthProvider>
+                    <AuthGate />
+                  </AuthProvider>
+                </AccessibilityProvider>
+              </LocationProvider>
+            </I18nProvider>
+          </PrayerThemeProvider>
+          <Toaster />
+        </ToastProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

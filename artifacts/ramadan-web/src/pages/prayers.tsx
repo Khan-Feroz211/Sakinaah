@@ -19,6 +19,7 @@ import {
   useUpsertPrayerLog,
   getGetDashboardSummaryQueryKey,
   type PrayerLogInputStatus,
+  type PrayerName,
   type PrayerScheduleItem,
 } from '@workspace/api-client-react';
 import { PageHead, Panel, Shimmer, ErrorState } from '@/components/shell';
@@ -102,11 +103,16 @@ export default function Prayers() {
       reciter.captionArabic,
     );
 
+    if (!reciter.audioUrl) {
+      playGentleAdhanChime();
+      window.setTimeout(() => setPlayingReciterId(null), 2600);
+      return;
+    }
+
     const audio = new Audio(reciter.audioUrl);
     audioRef.current = audio;
     audio.onended = () => setPlayingReciterId(null);
     audio.onerror = () => {
-      // Fallback to gentle harmonic chime if external MP3 is blocked offline
       playGentleAdhanChime();
       window.setTimeout(() => setPlayingReciterId(null), 2600);
     };
@@ -174,7 +180,7 @@ export default function Prayers() {
       },
     );
 
-  const updateAlarm = (prayerName: string, patch: Partial<PrayerAlarmsMap[string]>) => {
+  const updateAlarm = (prayerName: PrayerName, patch: Partial<PrayerAlarmsMap[PrayerName]>) => {
     setAlarms((prev) => ({
       ...prev,
       [prayerName]: {
@@ -206,7 +212,7 @@ export default function Prayers() {
       <PageHead
         eyebrow={`${t.date} · ${t.city}`}
         title="Prayers, Alarms & Qibla"
-        sub={`${t.calculationMethod} · ${t.madhab} madhab · Custom Adhan reciters & accessible visual alerts`}
+        sub={`${t.calculationMethod} · ${t.madhab} madhab · Sample prayer times for the local demo`}
       />
 
       {/* Travel Mode / Qasr Banner */}
@@ -239,9 +245,9 @@ export default function Prayers() {
             <BellRing className="h-5 w-5" />
           </div>
           <div>
-            <div className="font-medium">Namaz Alarms &amp; Adhan Recitations</div>
+            <div className="font-medium">Namaz Alarms &amp; Reminder Chimes</div>
             <div className="text-xs text-muted-foreground">
-              Choose Makkah, Madinah, Mishary Alafasy, or Abdul Basit — with live captions &amp; visual flash alerts.
+              Local demo uses a gentle chime with visual alerts and captions; it does not include recorded Adhan audio.
             </div>
           </div>
         </div>

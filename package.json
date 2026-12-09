@@ -1,0 +1,11 @@
+{
+  "name": "sakinah-ramadan-companion",
+  "private": true,
+  "packageManager": "pnpm@9.15.5",
+  "scripts": {
+    "dev": "pnpm --filter @workspace/ramadan-web dev",
+    "build": "pnpm --filter @workspace/ramadan-web build",
+    "typecheck": "pnpm --filter @workspace/ramadan-web typecheck",
+    "test": "pnpm --filter @workspace/ramadan-web test"
+  }
+}
