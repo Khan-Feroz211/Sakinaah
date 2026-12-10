@@ -1,8 +1,5 @@
-# Sakinah mobile apps
+# Sakinah Flutter mobile source
 
-This directory contains two implementations:
+The intended native mobile implementation is Flutter (`lib/`, `pubspec.yaml`, `android/`, `ios/`). It uses the shared Sakinah API server. The previous Expo source (`app/`, `package.json`) remains in this directory as an inactive rollback copy.
 
-- The Expo React Native app (`app/`, `package.json`) remains the configured Replit preview and existing mobile workflow.
-- The Flutter Android/iOS app (`lib/`, `pubspec.yaml`, `android/`, `ios/`) was added from `feature/flutter-mobile-app`. It shares the API server but is not wired into the current Expo preview.
-
-To work on Flutter, use Flutter 3.50+ and Dart 3.14+, then run `flutter pub get`, `flutter analyze`, and `flutter test` from this directory. The Replit environment currently has no Flutter toolchain, so those checks have not been run here. iOS device builds require macOS and Xcode.
+Replit does not provide a supported native Flutter preview or publishing workflow, so build and run this app with Flutter tooling outside Replit. Use Flutter 3.50+ and Dart 3.14+, then run `flutter pub get`, `flutter analyze`, and `flutter test` from this directory. iOS device builds require macOS and Xcode.
