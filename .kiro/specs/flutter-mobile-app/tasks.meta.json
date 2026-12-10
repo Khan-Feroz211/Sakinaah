@@ -496,6 +496,16 @@
         "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796842224972
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927720828
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932752458
       }
     ],
     "4.3 Handle iOS notification authorization": [
@@ -503,6 +513,16 @@
         "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796842225189
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927726707
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932762743
       }
     ],
     "4.4 Add adhan notification sounds for Android and iOS": [
@@ -510,6 +530,21 @@
         "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796842225434
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932804440
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932823062
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796933373226
       }
     ],
     "4.5 Sync alarms on app start, on resume, and when the day changes": [
@@ -517,6 +552,16 @@
         "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796842225667
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927727559
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932786636
       }
     ],
     "4.6 Checkpoint: scheduling and permissions work on an emulator": [
@@ -524,6 +569,21 @@
         "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796842225867
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932804614
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796933389127
+      },
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936887484
       }
     ],
     "5.1 Build the prayer times screen": [
@@ -548,6 +608,16 @@
         "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796842226330
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927725287
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932781143
       }
     ],
     "5.3 Build the location, Qibla, and distance screen with flutter_map": [
@@ -606,6 +676,16 @@
         "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796842227607
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927727192
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932793572
       }
     ],
     "5.7 Checkpoint: screens render with fake data": [
@@ -613,6 +693,16 @@
         "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796842227899
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932804824
+      },
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936900901
       }
     ],
     "6.3 Run the manual alarm check on real devices": [
@@ -620,6 +710,16 @@
         "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796842228227
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932805087
+      },
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936919695
       }
     ],
     "6.4 Build the Android release app bundle": [
@@ -627,6 +727,16 @@
         "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796842228495
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932805311
+      },
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936950597
       }
     ],
     "6.5 Build and sign the iOS app on a Mac with Xcode": [
@@ -634,6 +744,16 @@
         "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796842228738
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932805648
+      },
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936966457
       }
     ],
     "6.6 Final checkpoint: analyze, test, and both builds pass": [
@@ -641,6 +761,16 @@
         "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796842228973
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932805876
+      },
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936993587
       }
     ],
     "1. Set up the Flutter project": [
@@ -662,6 +792,27 @@
         "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796924188458
+      }
+    ],
+    "4. Add alarm scheduling and platform permissions": [
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936887823
+      }
+    ],
+    "5. Build the screens": [
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936901460
+      }
+    ],
+    "6. Test and prepare releases": [
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936994234
       }
     ]
   }

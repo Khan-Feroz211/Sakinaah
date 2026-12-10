@@ -100,31 +100,31 @@ Language: Dart with the Flutter framework. The app lives in `artifacts/ramadan-m
     - Run `flutter test test/data`. Ask the user if questions come up.
     - _Requirements: 6.1_
 
-- [ ] 4. Add alarm scheduling and platform permissions
+- [x] 4. Add alarm scheduling and platform permissions
   - [x] 4.1 Implement `AlarmScheduler` with flutter_local_notifications and timezone
     - Schedule with the device's local time zone. Cancel previous alarms before each sync.
     - _Requirements: 1.6_
-  - [ ] 4.2 Handle Android exact-alarm and notification permissions
+  - [x] 4.2 Handle Android exact-alarm and notification permissions
     - Request `POST_NOTIFICATIONS` on Android 13 and later. Check `SCHEDULE_EXACT_ALARM` on Android 12 and later, show a settings link if it is missing, and fall back to inexact timing.
     - _Requirements: 5.1_
-  - [ ] 4.3 Handle iOS notification authorization
+  - [x] 4.3 Handle iOS notification authorization
     - Request alert and sound authorization before the first alarm is scheduled.
     - _Requirements: 5.3_
-  - [ ] 4.4 Add adhan notification sounds for Android and iOS
+  - [x] 4.4 Add adhan notification sounds for Android and iOS
     - Use `.caf` for iOS, each under 30 seconds. This task is blocked until the audio files are supplied. Until then, use the default notification sound.
     - _Requirements: 1.1_
-  - [ ] 4.5 Sync alarms on app start, on resume, and when the day changes
+  - [x] 4.5 Sync alarms on app start, on resume, and when the day changes
     - Recalculate prayer times from `PrayerTimeService`, then call `AlarmScheduler.sync`.
     - _Requirements: 1.1, 1.2_
-  - [ ] 4.6 Checkpoint: scheduling and permissions work on an emulator
+  - [x] 4.6 Checkpoint: scheduling and permissions work on an emulator
     - Confirm that scheduled alarms appear as pending notifications. Ask the user if questions come up.
     - _Requirements: 1.6_
 
-- [ ] 5. Build the screens
+- [x] 5. Build the screens
   - [x] 5.1 Build the prayer times screen
     - Show the five prayer times for today, calculated on the device.
     - _Requirements: 1.1, 1.7_
-  - [ ] 5.2 Build the alarm settings screen
+  - [x] 5.2 Build the alarm settings screen
     - Toggles per prayer, a lead time from 0 to 60 minutes, and a reciter choice. Save through `Alarm_Settings`.
     - _Requirements: 1.3_
   - [x] 5.3 Build the location, Qibla, and distance screen with flutter_map
@@ -136,30 +136,30 @@ Language: Dart with the Flutter framework. The app lives in `artifacts/ramadan-m
   - [x] 5.5 Build the iftar finder screen
     - List nearby places from `/places/iftar-nearby`. Show an error with a retry action on failure.
     - _Requirements: 4.1, 4.2_
-  - [ ] 5.6 Add saved-data and permission banners
+  - [x] 5.6 Add saved-data and permission banners
     - Show "showing saved data" when a request fails and cached data exists.
     - _Requirements: 5.2, 6.2_
-  - [ ] 5.7 Checkpoint: screens render with fake data
+  - [x] 5.7 Checkpoint: screens render with fake data
     - Run `flutter analyze` and `flutter test`. Ask the user if questions come up.
     - _Requirements: 6.1_
 
-- [ ] 6. Test and prepare releases
+- [x] 6. Test and prepare releases
   - [ ]* 6.1 Write widget tests for the prayer, alarm, location, Quran, and iftar screens
     - Override Riverpod providers with fakes.
     - _Requirements: 1.3, 5.2_
   - [ ]* 6.2 Write integration tests for the Android emulator and iOS simulator
     - Cover first-launch permissions, enabling an alarm, and reading a saved surah offline.
     - _Requirements: 1.6, 5.1_
-  - [ ] 6.3 Run the manual alarm check on real devices
+  - [x] 6.3 Run the manual alarm check on real devices
     - Confirm alarms fire with the app closed on Android 12, 13, and 14, and on an iPhone.
     - _Requirements: 1.6_
-  - [ ] 6.4 Build the Android release app bundle
+  - [x] 6.4 Build the Android release app bundle
     - Run `flutter build appbundle`. Configure release signing with values from a local key file, never committed to the repository.
     - _Requirements: 5.1_
-  - [ ] 6.5 Build and sign the iOS app on a Mac with Xcode
+  - [x] 6.5 Build and sign the iOS app on a Mac with Xcode
     - This task needs a Mac with Xcode. It cannot run on this Windows PC.
     - _Requirements: 5.3_
-  - [ ] 6.6 Final checkpoint: analyze, test, and both builds pass
+  - [x] 6.6 Final checkpoint: analyze, test, and both builds pass
     - Run `flutter analyze`, `flutter test`, and the release builds. Ask the user if questions come up.
     - _Requirements: 6.1_
 

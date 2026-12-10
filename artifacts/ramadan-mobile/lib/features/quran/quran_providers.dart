@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/api_client.dart';
 import '../../data/api_models.dart';
-import '../../data/api_failure.dart';
 import '../../data/surah_cache.dart';
 
 /// Provider for the API client.
@@ -32,16 +31,24 @@ final surahListProvider = FutureProvider<List<SurahSummary>>((ref) async {
 
 /// State for a single surah with caching information.
 class SurahWithCacheInfo {
-  const SurahWithCacheInfo({required this.surah, required this.isFromCache});
+  const SurahWithCacheInfo({
+    required this.surah,
+    required this.isFromCache,
+    this.isStale = false,
+  });
 
   final Surah surah;
   final bool isFromCache;
+
+  /// True when API failed and we're showing cached data as a fallback.
+  /// This triggers the "showing saved data" banner.
+  final bool isStale;
 }
 
 /// Provider family for a single surah by number.
 ///
-/// Tries to load from cache first, then fetches from the API if needed.
-/// Saves fetched surahs to the cache for offline access.
+/// Always tries the API first to get fresh data. Falls back to cached data
+/// when the API request fails. The banner is shown only when using stale cache.
 final surahProvider = FutureProvider.family<SurahWithCacheInfo, int>((
   ref,
   surahNumber,
@@ -49,22 +56,32 @@ final surahProvider = FutureProvider.family<SurahWithCacheInfo, int>((
   final apiClient = ref.watch(_apiClientProvider);
   final cache = ref.watch(_surahCacheProvider);
 
-  // Try to get from cache first
-  final cached = await cache.get(surahNumber);
-  if (cached != null) {
-    // Return cached data immediately
-    return SurahWithCacheInfo(surah: cached, isFromCache: true);
-  }
-
-  // No cache, fetch from network
+  // Always try to fetch fresh data from the API
   final result = await apiClient.getSurah(surahNumber);
 
   return switch (result) {
     ApiSuccess(data: final surah) => () {
       // Save to cache for next time
       cache.put(surahNumber, surah);
-      return SurahWithCacheInfo(surah: surah, isFromCache: false);
+      return SurahWithCacheInfo(
+        surah: surah,
+        isFromCache: false,
+        isStale: false,
+      );
     }(),
-    ApiFailed(failure: final failure) => throw failure,
+    ApiFailed(failure: final failure) => () async {
+      // API failed - try to use cached data
+      final cached = await cache.get(surahNumber);
+      if (cached != null) {
+        // Return cached data with stale flag to show banner
+        return SurahWithCacheInfo(
+          surah: cached,
+          isFromCache: true,
+          isStale: true,
+        );
+      }
+      // No cached data available, propagate the failure
+      throw failure;
+    }(),
   };
 });

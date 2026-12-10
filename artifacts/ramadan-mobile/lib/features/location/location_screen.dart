@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/banners.dart';
 import '../../domain/geo_math.dart';
 import '../../domain/models.dart';
 import 'location_provider.dart';
@@ -48,13 +49,24 @@ class LocationScreen extends ConsumerWidget {
         ),
         data: (snapshot) {
           if (snapshot == null) {
-            return const _LocationDeniedBanner();
+            return _buildNoLocationView(context);
           }
           return Column(
             children: [
               // Show banner when location is from saved/fallback
               if (snapshot.source == LocationSource.saved)
-                const _LocationDeniedBanner(),
+                InfoBanner.locationDenied(
+                  onOpenSettings: () {
+                    // TODO: Open system settings in a future task
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Open settings to grant location permission',
+                        ),
+                      ),
+                    );
+                  },
+                ),
               // Info cards
               Padding(
                 padding: const EdgeInsets.all(16.0),
@@ -91,31 +103,33 @@ class LocationScreen extends ConsumerWidget {
       ),
     );
   }
-}
 
-/// Banner shown when location permission is denied.
-class _LocationDeniedBanner extends StatelessWidget {
-  const _LocationDeniedBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialBanner(
-      content: const Text('Location permission denied. Using saved location.'),
-      leading: const Icon(Icons.warning),
-      backgroundColor: Theme.of(context).colorScheme.errorContainer,
-      actions: [
-        TextButton(
-          onPressed: () {
-            // TODO: Open system settings in a future task
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Open settings to grant location permission'),
-              ),
-            );
-          },
-          child: const Text('Settings'),
+  Widget _buildNoLocationView(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.location_off,
+              size: 64,
+              color: Theme.of(context).colorScheme.error,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Location unavailable',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'No saved location available. Please enable location permission.',
+              style: Theme.of(context).textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

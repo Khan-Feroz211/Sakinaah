@@ -13,7 +13,7 @@ import '../../domain/models.dart';
 /// time zone from the timezone package.
 class AlarmScheduler {
   AlarmScheduler({FlutterLocalNotificationsPlugin? plugin})
-      : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;
 
@@ -22,7 +22,9 @@ class AlarmScheduler {
   /// This must be called once before scheduling any alarms. It configures the
   /// default notification sound and appearance for both Android and iOS.
   Future<void> initialize() async {
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
     const iosSettings = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
@@ -45,7 +47,7 @@ class AlarmScheduler {
   /// notifications with the system authorization the app was granted.
   Future<void> sync(List<ScheduledAlarm> alarms) async {
     await cancelAll();
-    
+
     for (int i = 0; i < alarms.length; i++) {
       final alarm = alarms[i];
       await _scheduleAlarm(i, alarm);
@@ -60,7 +62,10 @@ class AlarmScheduler {
   /// Schedules a single alarm with the given notification ID.
   Future<void> _scheduleAlarm(int id, ScheduledAlarm alarm) async {
     final tzFireAt = tz.TZDateTime.from(alarm.fireAt, tz.local);
-    
+
+    // Determine the sound file name based on the reciter ID
+    final soundFileName = _getSoundFileName(alarm.reciterId);
+
     final androidDetails = AndroidNotificationDetails(
       'prayer_alarms',
       'Prayer Alarms',
@@ -68,20 +73,26 @@ class AlarmScheduler {
       importance: Importance.max,
       priority: Priority.high,
       playSound: true,
+      sound: soundFileName != null
+          ? RawResourceAndroidNotificationSound(soundFileName)
+          : null, // null uses default notification sound
       enableVibration: true,
     );
-    
+
     final iosDetails = DarwinNotificationDetails(
       presentAlert: true,
       presentBadge: true,
       presentSound: true,
+      sound: soundFileName != null
+          ? '$soundFileName.caf'
+          : null, // null uses default
     );
-    
+
     final details = NotificationDetails(
       android: androidDetails,
       iOS: iosDetails,
     );
-    
+
     await _plugin.zonedSchedule(
       id,
       _prayerTitle(alarm.prayer),
@@ -92,6 +103,26 @@ class AlarmScheduler {
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
     );
+  }
+
+  /// Returns the sound file name for the given reciter ID, or null to use default sound.
+  ///
+  /// Checks if the audio file exists in assets before returning the name.
+  /// If the file doesn't exist, returns null to fall back to default notification sound.
+  String? _getSoundFileName(String reciterId) {
+    // Map reciter IDs to sound file names
+    final soundFile = switch (reciterId) {
+      'makkah' => 'makkah',
+      'madinah' => 'madinah',
+      'mishary' => 'mishary',
+      'abdulbasit' => 'abdulbasit',
+      _ => null, // Unknown reciter IDs use default sound
+    };
+
+    // For now, return null to use default sound since audio files are not yet supplied
+    // Once audio files are added to assets/audio/, this check can be enhanced to
+    // verify file existence at runtime
+    return null;
   }
 
   String _prayerTitle(PrayerName prayer) {

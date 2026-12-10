@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/alarms/alarm_settings_screen.dart';
 import '../features/location/location_screen.dart';
 
 import '../features/iftar/iftar_screen.dart';
@@ -37,7 +38,7 @@ GoRouter createAppRouter() {
       ),
       GoRoute(
         path: AppRoutes.alarms,
-        builder: (context, state) => const _PlaceholderScreen(title: 'Alarms'),
+        builder: (context, state) => const AlarmSettingsScreen(),
       ),
       GoRoute(
         path: AppRoutes.location,

@@ -5,6 +5,7 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/banners.dart';
 import 'quran_providers.dart';
 
 /// Screen showing one surah with all its ayahs.
@@ -22,7 +23,7 @@ class SurahReaderScreen extends ConsumerWidget {
       appBar: asyncSurah.when(
         data: (info) => AppBar(title: _buildAppBarTitle(context, info.surah)),
         loading: () => AppBar(title: const Text('Loading...')),
-        error: (_, __) => AppBar(title: const Text('Surah')),
+        error: (_, _) => AppBar(title: const Text('Surah')),
       ),
       body: asyncSurah.when(
         data: (info) => _buildSurahContent(context, info),
@@ -52,7 +53,7 @@ class SurahReaderScreen extends ConsumerWidget {
   Widget _buildSurahContent(BuildContext context, SurahWithCacheInfo info) {
     return Column(
       children: [
-        if (info.isFromCache) const _CacheBanner(message: 'Showing saved data'),
+        if (info.isStale) InfoBanner.savedData(),
         _buildSurahHeader(context, info.surah),
         Expanded(
           child: ListView.separated(
@@ -212,37 +213,5 @@ class _AyahCard extends StatelessWidget {
 
   Widget _buildEnglishTranslation(BuildContext context) {
     return Text(ayah.english, style: Theme.of(context).textTheme.bodyLarge);
-  }
-}
-
-/// Banner shown when displaying cached data.
-class _CacheBanner extends StatelessWidget {
-  const _CacheBanner({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      color: Theme.of(context).colorScheme.secondaryContainer,
-      child: Row(
-        children: [
-          Icon(
-            Icons.offline_bolt,
-            size: 16,
-            color: Theme.of(context).colorScheme.onSecondaryContainer,
-          ),
-          const SizedBox(width: 8),
-          Text(
-            message,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSecondaryContainer,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
