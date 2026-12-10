@@ -1,6 +1,6 @@
 # Sakinah — Ramadan Worship, Travel & Accessibility Companion
 
-**Sakinah** is a compassionate, full-stack Ramadan companion across **Web (React + Vite)**, **Mobile (Expo React Native)**, an additional **Flutter Android/iOS implementation**, and **Express + PostgreSQL (Neon)**. Designed for daily worshippers, travelers (*Musafir*), blind and deaf Muslims, and masjid committees, Sakinah adapts its entire atmosphere to the active prayer time of day.
+**Sakinah** is a compassionate, full-stack Ramadan companion across **Web (React + Vite)**, **Mobile (Flutter Android/iOS source)**, and **Express + PostgreSQL (Neon)**. Designed for daily worshippers, travelers (*Musafir*), blind and deaf Muslims, and masjid committees, Sakinah adapts its entire atmosphere to the active prayer time of day.
 
 ![Sakinah Sign In & Prayer-Time Sky Theme](docs/screenshots/sakinah-auth.jpg)
 
@@ -57,7 +57,7 @@
 ├── artifacts/
 │   ├── api-server/       # Express 5 REST API (auth, dashboard, prayers, fasting, masjids, portal)
 │   ├── ramadan-web/      # React 19 + Vite + Tailwind CSS + Framer Motion web application
-│   └── ramadan-mobile/   # Expo app plus Flutter Android/iOS implementation
+│   └── ramadan-mobile/   # Flutter Android/iOS source; Expo files retained inactive
 ├── lib/
 │   ├── db/               # Drizzle ORM + Neon PostgreSQL schema & migrations
 │   ├── api-spec/         # OpenAPI 3.1 specification & Orval codegen
@@ -87,11 +87,14 @@ pnpm --filter @workspace/api-server run dev
 # Run Web app (development)
 pnpm --filter @workspace/ramadan-web run dev
 
-# Run Mobile Expo app (development)
-pnpm --filter @workspace/ramadan-mobile run dev
+# Run Flutter checks (requires Flutter 3.50+ and Dart 3.14+)
+cd artifacts/ramadan-mobile
+flutter pub get
+flutter analyze
+flutter test
 ```
 
-The Flutter implementation is also in `artifacts/ramadan-mobile` (`pubspec.yaml`, `lib/`, `android/`, and `ios/`). The Replit mobile preview continues to run the existing Expo app; Flutter is not yet configured as a separate preview workflow.
+The Flutter source is in `artifacts/ramadan-mobile` (`pubspec.yaml`, `lib/`, `android/`, and `ios/`). Replit does not provide a native Flutter preview or publishing workflow, so this app must be built with Flutter tooling outside Replit. The previous Expo source remains in the directory as an inactive rollback copy.
 
 ### Environment Variables & Secrets
 - `NEON_DATABASE_URL` / `DATABASE_URL` — PostgreSQL connection string
