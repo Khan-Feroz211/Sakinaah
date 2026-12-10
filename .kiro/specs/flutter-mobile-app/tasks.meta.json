@@ -1,0 +1,819 @@
+{
+  "pbtResults": {
+    "2.8 Write property test for coordinate rejection": {
+      "status": "passed",
+      "lastRunTimestamp": 1796857375132
+    },
+    "2.4 Write property test for distance to Makkah": {
+      "status": "passed",
+      "lastRunTimestamp": 1796857616949
+    }
+  },
+  "executionHistory": {
+    "1.1 Create the Flutter project in `artifacts/ramadan-mobile` with Android and iOS platforms": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842217029
+      },
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842260873
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796851284102
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796851722844
+      }
+    ],
+    "1.2 Add runtime and dev dependencies": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842217495
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796851757061
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796852974708
+      }
+    ],
+    "1.3 Set up app bootstrap, theme, router, and error boundary": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842217684
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796852984237
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796854034396
+      }
+    ],
+    "1.4 Checkpoint: project analyzes and tests run clean": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842217821
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796855531526
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796856241752
+      }
+    ],
+    "2.1 Define domain models": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842218051
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796852985505
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796854034722
+      }
+    ],
+    "2.2 Implement `qiblaBearing` and `distanceToMakkahKm` in `geo_math.dart`": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842218314
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796854041835
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796855520353
+      }
+    ],
+    "2.3 Write property test for Qibla bearing range and reference match": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842218422
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796856707686
+      },
+      {
+        "executionId": "500fdf27-eb5a-4f2f-84e9-8bbda172f270",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796858055272
+      }
+    ],
+    "2.4 Write property test for distance to Makkah": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842218563
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796856708303
+      },
+      {
+        "executionId": "500fdf27-eb5a-4f2f-84e9-8bbda172f270",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796858056784
+      }
+    ],
+    "2.5 Write parity fixture test against the web app results": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842218836
+      },
+      {
+        "executionId": "de2cd7c8-97e8-40dc-904b-0bfb5f70eb62",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796888290771
+      },
+      {
+        "executionId": "9d15fd13-6279-48f1-8811-c8d7fc17e749",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796892107086
+      }
+    ],
+    "2.6 Implement lead-time clamping and coordinate validation": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842219051
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796854042352
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796855521644
+      }
+    ],
+    "2.7 Write property test for lead-time clamping": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842219271
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796856708778
+      },
+      {
+        "executionId": "500fdf27-eb5a-4f2f-84e9-8bbda172f270",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796858055714
+      }
+    ],
+    "2.8 Write property test for coordinate rejection": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842219555
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796856709068
+      },
+      {
+        "executionId": "500fdf27-eb5a-4f2f-84e9-8bbda172f270",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796858057235
+      }
+    ],
+    "2.9 Implement alarm schedule computation with the 64-alarm cap": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842219769
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796854042710
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796855522382
+      }
+    ],
+    "2.10 Write property test for alarm schedule correctness": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842220001
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796856709440
+      },
+      {
+        "executionId": "500fdf27-eb5a-4f2f-84e9-8bbda172f270",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796858056098
+      }
+    ],
+    "2.11 Write property test for the 64-alarm cap": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842220423
+      },
+      {
+        "executionId": "de2cd7c8-97e8-40dc-904b-0bfb5f70eb62",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796888291097
+      },
+      {
+        "executionId": "9d15fd13-6279-48f1-8811-c8d7fc17e749",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796892108142
+      }
+    ],
+    "2.12 Implement `PrayerTimeService` using the adhan package": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842221044
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796854043151
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796855523148
+      }
+    ],
+    "2.13 Write example tests for prayer time calculation with known city fixtures": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842221268
+      },
+      {
+        "executionId": "9d15fd13-6279-48f1-8811-c8d7fc17e749",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796892129214
+      },
+      {
+        "executionId": "9d15fd13-6279-48f1-8811-c8d7fc17e749",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796893394222
+      }
+    ],
+    "2.14 Checkpoint: domain logic tests pass": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842221523
+      },
+      {
+        "executionId": "9d15fd13-6279-48f1-8811-c8d7fc17e749",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796893455233
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924187004
+      }
+    ],
+    "3.1 Implement `AlarmConfig` JSON serialization and parsing": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842222114
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796855531966
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796856696766
+      }
+    ],
+    "3.2 Write property test for the settings round trip": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842222406
+      },
+      {
+        "executionId": "de2cd7c8-97e8-40dc-904b-0bfb5f70eb62",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796888292322
+      },
+      {
+        "executionId": "9d15fd13-6279-48f1-8811-c8d7fc17e749",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796892108690
+      }
+    ],
+    "3.3 Implement the surah number validator": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842222637
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796854043638
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796855523940
+      }
+    ],
+    "3.4 Write property test for surah number validation": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842222905
+      },
+      {
+        "executionId": "de2cd7c8-97e8-40dc-904b-0bfb5f70eb62",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796888292665
+      },
+      {
+        "executionId": "9d15fd13-6279-48f1-8811-c8d7fc17e749",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796892109990
+      }
+    ],
+    "3.5 Implement `ApiClient` with dio and typed `ApiFailure` mapping": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842223263
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796855532257
+      },
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796856242592
+      }
+    ],
+    "3.6 Write example tests for `ApiClient` error mapping": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842223601
+      },
+      {
+        "executionId": "9d15fd13-6279-48f1-8811-c8d7fc17e749",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796892130375
+      },
+      {
+        "executionId": "9d15fd13-6279-48f1-8811-c8d7fc17e749",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796893397914
+      }
+    ],
+    "3.7 Implement `LocationService` with permission fallback": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842223802
+      },
+      {
+        "executionId": "de2cd7c8-97e8-40dc-904b-0bfb5f70eb62",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796888293573
+      },
+      {
+        "executionId": "9d15fd13-6279-48f1-8811-c8d7fc17e749",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796892110738
+      }
+    ],
+    "3.8 Implement local caching for surahs and the offline data banner": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842224016
+      },
+      {
+        "executionId": "9d15fd13-6279-48f1-8811-c8d7fc17e749",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796892128084
+      },
+      {
+        "executionId": "9d15fd13-6279-48f1-8811-c8d7fc17e749",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796893398789
+      }
+    ],
+    "3.9 Checkpoint: data layer tests pass": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842224247
+      },
+      {
+        "executionId": "9d15fd13-6279-48f1-8811-c8d7fc17e749",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796893459468
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924188223
+      }
+    ],
+    "4.1 Implement `AlarmScheduler` with flutter_local_notifications and timezone": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842224527
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924310392
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927255748
+      }
+    ],
+    "4.2 Handle Android exact-alarm and notification permissions": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842224972
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927720828
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932752458
+      }
+    ],
+    "4.3 Handle iOS notification authorization": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842225189
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927726707
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932762743
+      }
+    ],
+    "4.4 Add adhan notification sounds for Android and iOS": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842225434
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932804440
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932823062
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796933373226
+      }
+    ],
+    "4.5 Sync alarms on app start, on resume, and when the day changes": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842225667
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927727559
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932786636
+      }
+    ],
+    "4.6 Checkpoint: scheduling and permissions work on an emulator": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842225867
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932804614
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796933389127
+      },
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936887484
+      }
+    ],
+    "5.1 Build the prayer times screen": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842226094
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924310832
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927256695
+      }
+    ],
+    "5.2 Build the alarm settings screen": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842226330
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927725287
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932781143
+      }
+    ],
+    "5.3 Build the location, Qibla, and distance screen with flutter_map": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842226880
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924311449
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927256323
+      }
+    ],
+    "5.4 Build the Quran list and reader": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842227136
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924311987
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927257396
+      }
+    ],
+    "5.5 Build the iftar finder screen": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842227367
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924312351
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927258087
+      }
+    ],
+    "5.6 Add saved-data and permission banners": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842227607
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927727192
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932793572
+      }
+    ],
+    "5.7 Checkpoint: screens render with fake data": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842227899
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932804824
+      },
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936900901
+      }
+    ],
+    "6.3 Run the manual alarm check on real devices": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842228227
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932805087
+      },
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936919695
+      }
+    ],
+    "6.4 Build the Android release app bundle": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842228495
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932805311
+      },
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936950597
+      }
+    ],
+    "6.5 Build and sign the iOS app on a Mac with Xcode": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842228738
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932805648
+      },
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936966457
+      }
+    ],
+    "6.6 Final checkpoint: analyze, test, and both builds pass": [
+      {
+        "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796842228973
+      },
+      {
+        "executionId": "d5943415-db68-436b-8c29-eed462702ca7",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796932805876
+      },
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936993587
+      }
+    ],
+    "1. Set up the Flutter project": [
+      {
+        "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796856242249
+      }
+    ],
+    "2. Build the pure domain logic": [
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924187570
+      }
+    ],
+    "3. Build the data layer": [
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924188458
+      }
+    ],
+    "4. Add alarm scheduling and platform permissions": [
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936887823
+      }
+    ],
+    "5. Build the screens": [
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936901460
+      }
+    ],
+    "6. Test and prepare releases": [
+      {
+        "executionId": "2caf84a9-f0b2-45fe-adce-62280157df38",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796936994234
+      }
+    ]
+  }
+}
