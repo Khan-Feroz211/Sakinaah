@@ -10,7 +10,7 @@ Future<void> pumpRouter(WidgetTester tester, GoRouter router) async {
       child: MaterialApp.router(routerConfig: router),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pump();
 }
 
 void main() {
@@ -18,37 +18,62 @@ void main() {
     final router = createAppRouter();
     await pumpRouter(tester, router);
     router.go(AppRoutes.home);
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(
       router.routerDelegate.currentConfiguration.uri.path,
       AppRoutes.prayers,
     );
-    expect(find.text('Prayers is coming soon'), findsOneWidget);
   });
 
-  for (final entry in {
-    'Alarms': AppRoutes.alarms,
-    'Location': AppRoutes.location,
-    'Quran': AppRoutes.quran,
-    'Iftar': AppRoutes.iftar,
-  }.entries) {
-    testWidgets('${entry.key} placeholder route renders', (tester) async {
-      final router = createAppRouter();
-      await pumpRouter(tester, router);
-      router.go(entry.value);
-      await tester.pumpAndSettle();
+  testWidgets('bottom bar shows the five tabs', (tester) async {
+    final router = createAppRouter();
+    await pumpRouter(tester, router);
 
-      expect(find.text('${entry.key} is coming soon'), findsOneWidget);
-    });
-  }
+    expect(find.byType(NavigationBar), findsOneWidget);
+    for (final label in ['Prayers', 'Quran', 'Qibla', 'Iftar', 'Alarms']) {
+      expect(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+        reason: 'missing tab "$label"',
+      );
+    }
+  });
+
+  testWidgets('tapping a tab switches the route', (tester) async {
+    final router = createAppRouter();
+    await pumpRouter(tester, router);
+
+    await tester.tap(find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text('Alarms'),
+    ));
+    await tester.pump();
+
+    expect(
+      router.routerDelegate.currentConfiguration.uri.path,
+      AppRoutes.alarms,
+    );
+  });
+
+  testWidgets('out-of-range surah number shows not-found', (tester) async {
+    final router = createAppRouter();
+    await pumpRouter(tester, router);
+    router.go('/quran/999');
+    await tester.pump();
+
+    expect(find.text('Page not found'), findsOneWidget);
+  });
 
   testWidgets('unknown path shows a not-found screen instead of a blank screen',
       (tester) async {
     final router = createAppRouter();
     await pumpRouter(tester, router);
     router.go('/does-not-exist');
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(find.text('Page not found'), findsOneWidget);
     expect(find.text('Go to prayers'), findsOneWidget);

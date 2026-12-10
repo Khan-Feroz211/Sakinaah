@@ -3,12 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/alarms/alarm_settings_screen.dart';
-import '../features/location/location_screen.dart';
-
 import '../features/iftar/iftar_screen.dart';
-
+import '../features/location/location_screen.dart';
 import '../features/prayers/prayers_screen.dart';
-
 import '../features/quran/surah_list_screen.dart';
 import '../features/quran/surah_reader_screen.dart';
 
@@ -22,45 +19,69 @@ abstract final class AppRoutes {
   static const String iftar = '/iftar';
 }
 
-/// Builds the app router. Feature screens replace the placeholders in later
-/// tasks.
+final GlobalKey<NavigatorState> _rootNavigatorKey =
+    GlobalKey<NavigatorState>(debugLabel: 'root');
+
+/// Builds the app router. The five main screens are tabs in a bottom
+/// navigation bar. The surah reader opens full screen above the tabs.
 GoRouter createAppRouter() {
   return GoRouter(
+    navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.prayers,
     routes: [
       GoRoute(
         path: AppRoutes.home,
         redirect: (context, state) => AppRoutes.prayers,
       ),
-      GoRoute(
-        path: AppRoutes.prayers,
-        builder: (context, state) => const PrayersScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.alarms,
-        builder: (context, state) => const AlarmSettingsScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.location,
-        builder: (context, state) => const LocationScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.quran,
-        builder: (context, state) => const SurahListScreen(),
-        routes: [
-          GoRoute(
-            path: ':number',
-            builder: (context, state) {
-              final numberStr = state.pathParameters['number']!;
-              final number = int.parse(numberStr);
-              return SurahReaderScreen(surahNumber: number);
-            },
-          ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            _TabShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.prayers,
+              builder: (context, state) => const PrayersScreen(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.quran,
+              builder: (context, state) => const SurahListScreen(),
+              routes: [
+                GoRoute(
+                  path: ':number',
+                  parentNavigatorKey: _rootNavigatorKey,
+                  builder: (context, state) {
+                    final number =
+                        int.tryParse(state.pathParameters['number'] ?? '');
+                    if (number == null || number < 1 || number > 114) {
+                      return const _NotFoundScreen();
+                    }
+                    return SurahReaderScreen(surahNumber: number);
+                  },
+                ),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.location,
+              builder: (context, state) => const LocationScreen(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.iftar,
+              builder: (context, state) => const IftarScreen(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.alarms,
+              builder: (context, state) => const AlarmSettingsScreen(),
+            ),
+          ]),
         ],
-      ),
-      GoRoute(
-        path: AppRoutes.iftar,
-        builder: (context, state) => const IftarScreen(),
       ),
     ],
     errorBuilder: (context, state) => const _NotFoundScreen(),
@@ -70,20 +91,49 @@ GoRouter createAppRouter() {
 /// Riverpod provider for the app router.
 final appRouterProvider = Provider<GoRouter>((ref) => createAppRouter());
 
-class _PlaceholderScreen extends StatelessWidget {
-  const _PlaceholderScreen({required this.title});
+/// Bottom navigation bar around the five main screens.
+class _TabShell extends StatelessWidget {
+  const _TabShell({required this.navigationShell});
 
-  final String title;
+  final StatefulNavigationShell navigationShell;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Text(
-          '$title is coming soon',
-          style: Theme.of(context).textTheme.titleMedium,
+      body: navigationShell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: navigationShell.currentIndex,
+        onDestinationSelected: (index) => navigationShell.goBranch(
+          index,
+          initialLocation: index == navigationShell.currentIndex,
         ),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.access_time),
+            selectedIcon: Icon(Icons.access_time_filled),
+            label: 'Prayers',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.menu_book_outlined),
+            selectedIcon: Icon(Icons.menu_book),
+            label: 'Quran',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.explore_outlined),
+            selectedIcon: Icon(Icons.explore),
+            label: 'Qibla',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.restaurant_outlined),
+            selectedIcon: Icon(Icons.restaurant),
+            label: 'Iftar',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.alarm_outlined),
+            selectedIcon: Icon(Icons.alarm),
+            label: 'Alarms',
+          ),
+        ],
       ),
     );
   }
