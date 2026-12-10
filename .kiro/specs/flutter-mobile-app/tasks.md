@@ -40,7 +40,7 @@ Language: Dart with the Flutter framework. The app lives in `artifacts/ramadan-m
   - [x] 2.4 Write property test for distance to Makkah
     - **Property 2: Distance to Makkah is non-negative, zero at the Kaaba, and matches the reference**
     - _Requirements: 2.2_
-  - [ ] 2.5 Write parity fixture test against the web app results
+  - [x] 2.5 Write parity fixture test against the web app results
     - Generate fixtures from the web app's `computeQiblaBearing` and `haversineKm` for a fixed set of cities, and compare with a 0.01 tolerance.
     - _Requirements: 2.3_
   - [x] 2.6 Implement lead-time clamping and coordinate validation
@@ -58,16 +58,16 @@ Language: Dart with the Flutter framework. The app lives in `artifacts/ramadan-m
   - [x] 2.10 Write property test for alarm schedule correctness
     - **Property 3: Alarm schedule contains exactly the enabled prayers at the lead time**
     - _Requirements: 1.1_
-  - [ ] 2.11 Write property test for the 64-alarm cap
+  - [x] 2.11 Write property test for the 64-alarm cap
     - **Property 4: The schedule never exceeds 64 alarms and keeps the nearest ones**
     - _Requirements: 1.2_
   - [x] 2.12 Implement `PrayerTimeService` using the adhan package
     - Calculate Fajr, Dhuhr, Asr, Maghrib, and Isha on the device from coordinates and date. Default to Muslim World League.
     - _Requirements: 1.7_
-  - [ ] 2.13 Write example tests for prayer time calculation with known city fixtures
+  - [x] 2.13 Write example tests for prayer time calculation with known city fixtures
     - Use fixed cities and dates. Check each prayer time against a reference table.
     - _Requirements: 1.7_
-  - [ ] 2.14 Checkpoint: domain logic tests pass
+  - [-] 2.14 Checkpoint: domain logic tests pass
     - Run `flutter test test/domain`. Ask the user if questions come up.
     - _Requirements: 1.1, 2.1_
 
@@ -75,25 +75,25 @@ Language: Dart with the Flutter framework. The app lives in `artifacts/ramadan-m
   - [x] 3.1 Implement `AlarmConfig` JSON serialization and parsing
     - Reset corrupted stored settings to defaults and keep the other keys.
     - _Requirements: 1.4, 1.5_
-  - [ ] 3.2 Write property test for the settings round trip
+  - [x] 3.2 Write property test for the settings round trip
     - **Property 7: Alarm settings survive a save and load round trip**
     - _Requirements: 1.4_
   - [x] 3.3 Implement the surah number validator
     - Accept only integers from 1 to 114.
     - _Requirements: 3.1_
-  - [ ] 3.4 Write property test for surah number validation
+  - [x] 3.4 Write property test for surah number validation
     - **Property 8: Surah numbers are valid only from 1 to 114**
     - _Requirements: 3.1_
   - [x] 3.5 Implement `ApiClient` with dio and typed `ApiFailure` mapping
     - Add methods for `GET /quran/surahs`, `GET /quran/surahs/:number`, `GET /geo/resolve`, and `GET /places/iftar-nearby`. Map network, timeout, server, and parse errors to `ApiFailure` types.
     - _Requirements: 6.1, 3.1_
-  - [ ] 3.6 Write example tests for `ApiClient` error mapping
+  - [x] 3.6 Write example tests for `ApiClient` error mapping
     - Use recorded JSON fixtures and mocked dio responses for each error type.
     - _Requirements: 6.1_
-  - [ ] 3.7 Implement `LocationService` with permission fallback
+  - [x] 3.7 Implement `LocationService` with permission fallback
     - Use geolocator. If permission is denied, fall back to the saved city. Validate coordinates before calling `/geo/resolve`.
     - _Requirements: 5.2, 2.4_
-  - [ ] 3.8 Implement local caching for surahs and the offline data banner
+  - [x] 3.8 Implement local caching for surahs and the offline data banner
     - Save each opened surah to local storage. Return cached data when a request fails.
     - _Requirements: 3.3, 6.2_
   - [ ] 3.9 Checkpoint: data layer tests pass
