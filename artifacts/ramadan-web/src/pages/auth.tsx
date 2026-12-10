@@ -58,6 +58,11 @@ export default function AuthPage() {
         setError('Password must be at least 8 characters long.');
         return;
       }
+      const strength = calculatePasswordStrength(password);
+      if (strength < 2) {
+        setError('Password is too weak. Use a mix of uppercase, lowercase, numbers, and special characters.');
+        return;
+      }
     } else {
       if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
         setError('Please enter a valid email address.');
@@ -90,7 +95,31 @@ export default function AuthPage() {
     }
   };
 
-  const pwStrength = Math.min(4, Math.floor(password.length / 3));
+  // Password strength calculation (0-4)
+  const calculatePasswordStrength = (pwd: string): number => {
+    if (pwd.length === 0) return 0;
+    
+    let strength = 0;
+    
+    // Length check (0-2 points)
+    if (pwd.length >= 8) strength += 1;
+    if (pwd.length >= 12) strength += 1;
+    
+    // Character variety (0-2 points)
+    if (/[a-z]/.test(pwd) && /[A-Z]/.test(pwd)) strength += 1; // Mixed case
+    if (/\d/.test(pwd)) strength += 0.5; // Has number
+    if (/[^a-zA-Z0-9]/.test(pwd)) strength += 0.5; // Has special char
+    
+    return Math.min(4, Math.floor(strength));
+  };
+  
+  const pwStrength = calculatePasswordStrength(password);
+  const pwStrengthLabel = 
+    pwStrength === 0 ? '' :
+    pwStrength === 1 ? 'Weak' :
+    pwStrength === 2 ? 'Fair' :
+    pwStrength === 3 ? 'Good' :
+    'Strong';
 
   return (
     <div className="min-h-[100dvh] bg-background lattice flex flex-col items-center justify-center p-4 md:p-8 relative overflow-hidden">
@@ -383,8 +412,8 @@ export default function AuthPage() {
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
-              {mode === 'register' && (
-                <div className="mt-2 space-y-1">
+              {mode === 'register' && password.length > 0 && (
+                <div className="mt-2 space-y-1.5">
                   <div className="grid grid-cols-4 gap-1.5">
                     {[1, 2, 3, 4].map((bar) => (
                       <motion.div
@@ -392,17 +421,32 @@ export default function AuthPage() {
                         animate={{
                           backgroundColor:
                             pwStrength >= bar
-                              ? pwStrength >= 3
-                                ? 'hsl(152 60% 42%)'
-                                : 'hsl(28 84% 58%)'
+                              ? pwStrength >= 4
+                                ? 'hsl(152 60% 42%)' // Strong - green
+                                : pwStrength >= 3
+                                ? 'hsl(142 50% 45%)' // Good - lighter green
+                                : pwStrength >= 2
+                                ? 'hsl(28 84% 58%)' // Fair - orange
+                                : 'hsl(0 70% 50%)' // Weak - red
                               : 'hsl(var(--muted))',
                         }}
-                        className="h-1 rounded-full"
+                        className="h-1.5 rounded-full transition-colors"
                       />
                     ))}
                   </div>
+                  <div className="flex items-center justify-between">
+                    <span className="block text-xs text-muted-foreground">
+                      Password strength: <span className={cn(
+                        "font-medium",
+                        pwStrength >= 4 ? "text-green-600 dark:text-green-500" :
+                        pwStrength >= 3 ? "text-green-600 dark:text-green-500" :
+                        pwStrength >= 2 ? "text-orange-500" :
+                        "text-red-500"
+                      )}>{pwStrengthLabel}</span>
+                    </span>
+                  </div>
                   <span className="block text-xs text-muted-foreground">
-                    Use at least 8 characters to protect your personal worship logs.
+                    Use at least 8 characters with uppercase, lowercase, numbers, and special characters.
                   </span>
                 </div>
               )}
