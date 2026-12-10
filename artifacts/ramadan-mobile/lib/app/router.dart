@@ -2,6 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/location/location_screen.dart';
+
+import '../features/iftar/iftar_screen.dart';
+
+import '../features/prayers/prayers_screen.dart';
+
+import '../features/quran/surah_list_screen.dart';
+import '../features/quran/surah_reader_screen.dart';
+
 /// Route paths for the app.
 abstract final class AppRoutes {
   static const String home = '/';
@@ -24,7 +33,7 @@ GoRouter createAppRouter() {
       ),
       GoRoute(
         path: AppRoutes.prayers,
-        builder: (context, state) => const _PlaceholderScreen(title: 'Prayers'),
+        builder: (context, state) => const PrayersScreen(),
       ),
       GoRoute(
         path: AppRoutes.alarms,
@@ -32,16 +41,25 @@ GoRouter createAppRouter() {
       ),
       GoRoute(
         path: AppRoutes.location,
-        builder: (context, state) =>
-            const _PlaceholderScreen(title: 'Location'),
+        builder: (context, state) => const LocationScreen(),
       ),
       GoRoute(
         path: AppRoutes.quran,
-        builder: (context, state) => const _PlaceholderScreen(title: 'Quran'),
+        builder: (context, state) => const SurahListScreen(),
+        routes: [
+          GoRoute(
+            path: ':number',
+            builder: (context, state) {
+              final numberStr = state.pathParameters['number']!;
+              final number = int.parse(numberStr);
+              return SurahReaderScreen(surahNumber: number);
+            },
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.iftar,
-        builder: (context, state) => const _PlaceholderScreen(title: 'Iftar'),
+        builder: (context, state) => const IftarScreen(),
       ),
     ],
     errorBuilder: (context, state) => const _NotFoundScreen(),

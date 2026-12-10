@@ -26,7 +26,7 @@ Language: Dart with the Flutter framework. The app lives in `artifacts/ramadan-m
     - Run `flutter analyze` and `flutter test`. Ask the user if questions come up.
     - _Requirements: 6.1_
 
-- [ ] 2. Build the pure domain logic
+- [x] 2. Build the pure domain logic
   - [x] 2.1 Define domain models
     - Create `PrayerTimes`, `PrayerName`, `AlarmConfig`, `ScheduledAlarm`, and `LocationSnapshot` in `lib/domain/models.dart`.
     - _Requirements: 1.1, 2.1_
@@ -67,11 +67,11 @@ Language: Dart with the Flutter framework. The app lives in `artifacts/ramadan-m
   - [x] 2.13 Write example tests for prayer time calculation with known city fixtures
     - Use fixed cities and dates. Check each prayer time against a reference table.
     - _Requirements: 1.7_
-  - [-] 2.14 Checkpoint: domain logic tests pass
+  - [x] 2.14 Checkpoint: domain logic tests pass
     - Run `flutter test test/domain`. Ask the user if questions come up.
     - _Requirements: 1.1, 2.1_
 
-- [ ] 3. Build the data layer
+- [x] 3. Build the data layer
   - [x] 3.1 Implement `AlarmConfig` JSON serialization and parsing
     - Reset corrupted stored settings to defaults and keep the other keys.
     - _Requirements: 1.4, 1.5_
@@ -96,12 +96,12 @@ Language: Dart with the Flutter framework. The app lives in `artifacts/ramadan-m
   - [x] 3.8 Implement local caching for surahs and the offline data banner
     - Save each opened surah to local storage. Return cached data when a request fails.
     - _Requirements: 3.3, 6.2_
-  - [ ] 3.9 Checkpoint: data layer tests pass
+  - [x] 3.9 Checkpoint: data layer tests pass
     - Run `flutter test test/data`. Ask the user if questions come up.
     - _Requirements: 6.1_
 
 - [ ] 4. Add alarm scheduling and platform permissions
-  - [ ] 4.1 Implement `AlarmScheduler` with flutter_local_notifications and timezone
+  - [x] 4.1 Implement `AlarmScheduler` with flutter_local_notifications and timezone
     - Schedule with the device's local time zone. Cancel previous alarms before each sync.
     - _Requirements: 1.6_
   - [ ] 4.2 Handle Android exact-alarm and notification permissions
@@ -121,19 +121,19 @@ Language: Dart with the Flutter framework. The app lives in `artifacts/ramadan-m
     - _Requirements: 1.6_
 
 - [ ] 5. Build the screens
-  - [ ] 5.1 Build the prayer times screen
+  - [x] 5.1 Build the prayer times screen
     - Show the five prayer times for today, calculated on the device.
     - _Requirements: 1.1, 1.7_
   - [ ] 5.2 Build the alarm settings screen
     - Toggles per prayer, a lead time from 0 to 60 minutes, and a reciter choice. Save through `Alarm_Settings`.
     - _Requirements: 1.3_
-  - [ ] 5.3 Build the location, Qibla, and distance screen with flutter_map
+  - [x] 5.3 Build the location, Qibla, and distance screen with flutter_map
     - Show the Qibla bearing, distance to Makkah, and the map. Show a banner when location is denied.
     - _Requirements: 2.1, 2.2, 5.2_
-  - [ ] 5.4 Build the Quran list and reader
+  - [x] 5.4 Build the Quran list and reader
     - Show all 114 surahs. Show Arabic, English, and transliteration for each ayah.
     - _Requirements: 3.1, 3.2_
-  - [ ] 5.5 Build the iftar finder screen
+  - [x] 5.5 Build the iftar finder screen
     - List nearby places from `/places/iftar-nearby`. Show an error with a retry action on failure.
     - _Requirements: 4.1, 4.2_
   - [ ] 5.6 Add saved-data and permission banners

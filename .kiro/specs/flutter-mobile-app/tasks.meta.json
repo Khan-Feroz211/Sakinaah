@@ -314,6 +314,11 @@
         "executionId": "9d15fd13-6279-48f1-8811-c8d7fc17e749",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796893455233
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924187004
       }
     ],
     "3.1 Implement `AlarmConfig` JSON serialization and parsing": [
@@ -462,6 +467,11 @@
         "executionId": "9d15fd13-6279-48f1-8811-c8d7fc17e749",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796893459468
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924188223
       }
     ],
     "4.1 Implement `AlarmScheduler` with flutter_local_notifications and timezone": [
@@ -469,6 +479,16 @@
         "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796842224527
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924310392
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927255748
       }
     ],
     "4.2 Handle Android exact-alarm and notification permissions": [
@@ -511,6 +531,16 @@
         "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796842226094
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924310832
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927256695
       }
     ],
     "5.2 Build the alarm settings screen": [
@@ -525,6 +555,16 @@
         "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796842226880
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924311449
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927256323
       }
     ],
     "5.4 Build the Quran list and reader": [
@@ -532,6 +572,16 @@
         "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796842227136
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924311987
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927257396
       }
     ],
     "5.5 Build the iftar finder screen": [
@@ -539,6 +589,16 @@
         "executionId": "ce7a1f02-1c30-4fbc-8bc7-d26e09738997",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796842227367
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924312351
+      },
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796927258087
       }
     ],
     "5.6 Add saved-data and permission banners": [
@@ -588,6 +648,20 @@
         "executionId": "bf741285-b8ba-4aa8-9bbb-fdfb65b9499a",
         "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
         "timestamp": 1796856242249
+      }
+    ],
+    "2. Build the pure domain logic": [
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924187570
+      }
+    ],
+    "3. Build the data layer": [
+      {
+        "executionId": "20225a20-8da9-4246-bac5-b4bb06d56c55",
+        "chatSessionId": "sess_8ecd12d5-cf4b-467e-bdfd-6458f3534e5d",
+        "timestamp": 1796924188458
       }
     ]
   }
