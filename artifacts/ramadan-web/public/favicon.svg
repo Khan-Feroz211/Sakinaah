@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Sakinah">
+  <!-- Small-size variant of docs/brand/app-icon.svg: rounded tile, no fine stars, larger mark. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d3e7e"/>
+      <stop offset="1" stop-color="#1b1c3b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#fde29a"/>
+      <stop offset="1" stop-color="#e98f4c"/>
+    </linearGradient>
+    <mask id="cut">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <circle cx="590" cy="440" r="205" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="1024" height="1024" rx="230" fill="url(#sky)"/>
+  <g transform="translate(512 512) scale(1.12) translate(-512 -512)">
+    <circle cx="512" cy="512" r="240" fill="url(#gold)" mask="url(#cut)"/>
+    <path d="M0 -84 L24.7 -34 L79.9 -26 L40 12.6 L49.4 68 L0 42 L-49.4 68 L-40 12.6 L-79.9 -26 L-24.7 -34 Z"
+          transform="translate(626 420) rotate(14)"
+          fill="url(#gold)" stroke="url(#gold)" stroke-width="14" stroke-linejoin="round"/>
+  </g>
+</svg>

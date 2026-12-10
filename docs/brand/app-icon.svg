@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Sakinah">
+  <!-- Master app icon. Full-bleed square: iOS and Android apply their own corner mask.
+       Mark sits inside the central 66% so adaptive-icon cropping never clips it. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d3e7e"/>
+      <stop offset="1" stop-color="#1b1c3b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ec9951" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#ec9951" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#fde29a"/>
+      <stop offset="1" stop-color="#e98f4c"/>
+    </linearGradient>
+    <mask id="cut">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <circle cx="590" cy="440" r="205" fill="#000"/>
+    </mask>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <circle cx="500" cy="512" r="400" fill="url(#glow)"/>
+
+  <!-- distant stars -->
+  <g fill="#f5e6c8">
+    <circle cx="214" cy="236" r="7" opacity="0.75"/>
+    <circle cx="806" cy="214" r="5" opacity="0.6"/>
+    <circle cx="842" cy="742" r="6" opacity="0.55"/>
+    <circle cx="172" cy="690" r="4.5" opacity="0.5"/>
+  </g>
+
+  <!-- crescent -->
+  <circle cx="512" cy="512" r="240" fill="url(#gold)" mask="url(#cut)"/>
+
+  <!-- star nested in the crescent opening -->
+  <path d="M0 -84 L24.7 -34 L79.9 -26 L40 12.6 L49.4 68 L0 42 L-49.4 68 L-40 12.6 L-79.9 -26 L-24.7 -34 Z"
+        transform="translate(626 420) rotate(14)"
+        fill="url(#gold)" stroke="url(#gold)" stroke-width="12" stroke-linejoin="round"/>
+</svg>
