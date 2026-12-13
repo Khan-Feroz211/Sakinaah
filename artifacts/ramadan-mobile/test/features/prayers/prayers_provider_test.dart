@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ramadan_mobile/data/location_service.dart';
 import 'package:ramadan_mobile/domain/models.dart';
-import 'package:ramadan_mobile/domain/prayer_time_service.dart';
 import 'package:ramadan_mobile/features/prayers/prayers_provider.dart';
 
 class _FakeGeoPlatform implements GeoPlatform {

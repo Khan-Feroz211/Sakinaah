@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/alarm_settings_codec.dart';
 import '../data/location_service.dart';
-import '../domain/models.dart';
 import '../domain/prayer_time_service.dart';
 import '../features/alarms/alarm_scheduler.dart';
 import '../features/alarms/alarm_sync.dart';

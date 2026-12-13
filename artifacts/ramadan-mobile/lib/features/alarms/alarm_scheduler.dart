@@ -30,11 +30,11 @@ class AlarmScheduler {
       requestBadgePermission: false,
       requestSoundPermission: false,
     );
-    const settings = InitializationSettings(
+    final settings = InitializationSettings(
       android: androidSettings,
       iOS: iosSettings,
     );
-    await _plugin.initialize(settings);
+    await _plugin.initialize(settings: settings);
   }
 
   /// Cancels all previously scheduled alarms and schedules the new list.
@@ -94,34 +94,23 @@ class AlarmScheduler {
     );
 
     await _plugin.zonedSchedule(
-      id,
-      _prayerTitle(alarm.prayer),
-      _prayerBody(alarm.prayer),
-      tzFireAt,
-      details,
+      id: id,
+      title: _prayerTitle(alarm.prayer),
+      body: _prayerBody(alarm.prayer),
+      scheduledDate: tzFireAt,
+      notificationDetails: details,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 
-  /// Returns the sound file name for the given reciter ID, or null to use default sound.
+  /// Returns the notification sound for [reciterId], or null for the default.
   ///
-  /// Checks if the audio file exists in assets before returning the name.
-  /// If the file doesn't exist, returns null to fall back to default notification sound.
+  /// Adhan audio files are not bundled yet, so this always returns null and the
+  /// platform default notification sound is used.
   String? _getSoundFileName(String reciterId) {
-    // Map reciter IDs to sound file names
-    final soundFile = switch (reciterId) {
-      'makkah' => 'makkah',
-      'madinah' => 'madinah',
-      'mishary' => 'mishary',
-      'abdulbasit' => 'abdulbasit',
-      _ => null, // Unknown reciter IDs use default sound
-    };
-
-    // For now, return null to use default sound since audio files are not yet supplied
-    // Once audio files are added to assets/audio/, this check can be enhanced to
-    // verify file existence at runtime
+    // Reciter IDs map to bundled adhan assets ('makkah', 'madinah',
+    // 'mishary', 'abdulbasit'). No audio files ship with the app yet, so every
+    // reciter falls back to the platform default notification sound.
     return null;
   }
 

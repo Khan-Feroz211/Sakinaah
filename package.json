@@ -4,8 +4,11 @@
   "packageManager": "pnpm@9.15.5",
   "scripts": {
     "dev": "pnpm --filter @workspace/ramadan-web dev",
+    "dev:api": "pnpm --filter @workspace/api-server dev",
+    "dev:all": "pnpm --parallel --filter @workspace/api-server --filter @workspace/ramadan-web dev",
     "build": "pnpm --filter @workspace/ramadan-web build",
-    "typecheck": "pnpm --filter @workspace/ramadan-web typecheck",
+    "start:api": "pnpm --filter @workspace/api-server start",
+    "typecheck": "pnpm --filter @workspace/ramadan-web typecheck && pnpm --filter @workspace/api-server typecheck",
     "test": "pnpm --filter @workspace/ramadan-web test"
   }
 }

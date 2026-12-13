@@ -7,6 +7,7 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/api_failure.dart';
 import '../../data/api_models.dart';
 import 'iftar_provider.dart';
 
@@ -121,7 +122,7 @@ class _PlaceCard extends StatelessWidget {
             Text(
               place.address,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurface.withOpacity(0.7),
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
             ),
             const SizedBox(height: 8),
@@ -189,7 +190,7 @@ class _PlaceCard extends StatelessWidget {
     if (hint.toLowerCase().contains('closed')) {
       return Colors.red.shade700;
     }
-    return theme.colorScheme.onSurface.withOpacity(0.7);
+    return theme.colorScheme.onSurface.withValues(alpha: 0.7);
   }
 }
 

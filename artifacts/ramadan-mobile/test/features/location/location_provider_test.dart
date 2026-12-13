@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ramadan_mobile/data/location_service.dart';
 import 'package:ramadan_mobile/domain/geo_math.dart';
 import 'package:ramadan_mobile/domain/models.dart';
 import 'package:ramadan_mobile/features/location/location_provider.dart';

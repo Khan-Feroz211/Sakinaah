@@ -32,7 +32,7 @@ class AlarmSettingsNotifier
   /// Updates the alarm configuration for [prayer] and persists to storage.
   Future<void> updateSetting(PrayerName prayer, AlarmConfig config) async {
     state = await AsyncValue.guard(() async {
-      final current = state.valueOrNull ?? <PrayerName, AlarmConfig>{};
+      final current = state.value ?? <PrayerName, AlarmConfig>{};
       final updated = Map<PrayerName, AlarmConfig>.from(current);
       updated[prayer] = config;
 

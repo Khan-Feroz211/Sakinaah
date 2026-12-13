@@ -17,10 +17,10 @@ import 'api_models.dart';
 /// stored with a key pattern `surah_{number}` where number is from 1 to 114.
 class SurahCache {
   /// Creates a cache. [prefs] can be supplied for tests.
+  // ignore: prefer_initializing_formals
   SurahCache({SharedPreferences? prefs}) : _prefs = prefs;
 
   SharedPreferences? _prefs;
-
   /// Retrieves a cached surah by its number.
   ///
   /// Returns the cached [Surah] if found and parseable, or null if not cached

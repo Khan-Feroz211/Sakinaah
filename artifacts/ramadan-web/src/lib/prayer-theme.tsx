@@ -84,6 +84,40 @@ export function detectLivePrayerPhase(suhoorStr = '04:56', iftarStr = '18:22'): 
   return 'isha';
 }
 
+function phaseFromServer(value: unknown): PrayerPhase | null {
+  return value === 'fajr' || value === 'dhuhr' || value === 'asr' || value === 'maghrib' || value === 'isha'
+    ? value
+    : null;
+}
+
+/** Polls the real, computed prayer schedule so the sky matches the user's location and time zone. */
+function useLivePhaseFromServer(): PrayerPhase | null {
+  const [phase, setPhase] = useState<PrayerPhase | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const response = await fetch('/api/prayers/today', { credentials: 'include' });
+        if (!response.ok) return;
+        const data = (await response.json()) as { phase?: unknown };
+        const next = phaseFromServer(data.phase);
+        if (!cancelled && next) setPhase(next);
+      } catch {
+        // Keep the last known phase when offline.
+      }
+    };
+    void load();
+    const id = window.setInterval(() => void load(), 60_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, []);
+
+  return phase;
+}
+
 interface PrayerThemeContextValue {
   phase: PrayerPhase;
   phaseOverride: PrayerPhase | 'auto';
@@ -100,6 +134,7 @@ const PrayerThemeContext = createContext<PrayerThemeContextValue>({
 
 export function PrayerThemeProvider({ children }: { children: ReactNode }) {
   const [phaseOverride, setPhaseOverride] = useState<PrayerPhase | 'auto'>('auto');
+  const serverPhase = useLivePhaseFromServer();
   const [livePhase, setLivePhase] = useState<PrayerPhase>(() => detectLivePrayerPhase());
 
   useEffect(() => {
@@ -109,7 +144,7 @@ export function PrayerThemeProvider({ children }: { children: ReactNode }) {
     return () => window.clearInterval(id);
   }, []);
 
-  const phase: PrayerPhase = phaseOverride === 'auto' ? livePhase : phaseOverride;
+  const phase: PrayerPhase = phaseOverride === 'auto' ? serverPhase ?? livePhase : phaseOverride;
 
   useEffect(() => {
     document.documentElement.setAttribute('data-prayer-phase', phase);

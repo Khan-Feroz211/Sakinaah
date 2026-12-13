@@ -1,3 +1,4 @@
 packages:
+  - artifacts/api-server
   - artifacts/ramadan-web
   - lib/api-client-react

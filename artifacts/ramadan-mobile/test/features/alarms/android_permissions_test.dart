@@ -161,7 +161,7 @@ void main() {
             .thenReturn(mockAndroidPlugin);
 
         when(() => mockAndroidPlugin.requestExactAlarmsPermission())
-            .thenAnswer((_) async {});
+            .thenAnswer((_) async => true);
 
         await androidPermissions.requestExactAlarmPermission();
 
@@ -310,7 +310,7 @@ void main() {
             .thenReturn(mockAndroidPlugin);
 
         when(() => mockAndroidPlugin.requestExactAlarmsPermission())
-            .thenAnswer((_) async {});
+            .thenAnswer((_) async => true);
 
         expect(
           () => androidPermissions.requestExactAlarmPermission(),

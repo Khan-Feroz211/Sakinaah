@@ -95,8 +95,8 @@ class IosPermissions {
     }
 
     // Check if both alert and sound are authorized
-    final alertAuthorized = granted.alert == true;
-    final soundAuthorized = granted.sound == true;
+    final alertAuthorized = granted.isAlertEnabled;
+    final soundAuthorized = granted.isSoundEnabled;
 
     if (!alertAuthorized || !soundAuthorized) {
       return false;

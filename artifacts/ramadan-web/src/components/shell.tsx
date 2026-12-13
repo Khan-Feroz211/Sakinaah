@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -22,7 +22,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useAccessibility, type FontScale } from '@/lib/accessibility';
+import { useAccessibility, type ColorVisionMode, type FontScale, type SpeechPace } from '@/lib/accessibility';
 import { useI18n, LANGUAGES, type LangCode } from '@/lib/i18n';
 import { trackEvent } from '@/lib/analytics';
 import { SignLanguageModal } from '@/components/sign-language-modal';
@@ -57,11 +57,11 @@ export function Shell({ children }: { children: ReactNode }) {
   ];
 
   const mobileItems = [
-    { href: '/', label: t.navToday, icon: Sun },
-    { href: '/prayers', label: t.navPrayers, icon: Clock },
-    { href: '/masjids', label: t.navMasjids, icon: MapPin },
-    { href: '/library', label: t.navLibrary, icon: BookOpen },
-    { href: '/ramadan', label: t.navRamadan, icon: CalendarDays },
+    { href: '/', label: t.navToday, short: 'Today', icon: Sun },
+    { href: '/prayers', label: t.navPrayers, short: 'Prayers', icon: Clock },
+    { href: '/masjids', label: t.navMasjids, short: 'Masjids', icon: MapPin },
+    { href: '/library', label: t.navLibrary, short: 'Quran', icon: BookOpen },
+    { href: '/ramadan', label: t.navRamadan, short: 'Ramadan', icon: CalendarDays },
   ];
 
   const readCurrentPage = () => {
@@ -70,12 +70,27 @@ export function Shell({ children }: { children: ReactNode }) {
       return;
     }
     const main = document.querySelector('main');
-    const text = main?.textContent?.replace(/\s+/g, ' ').trim().slice(0, 1200);
+    if (!main) return;
+    const heading = main.querySelector('h1')?.textContent?.trim() || document.title;
+    const body = (main as HTMLElement).innerText.replace(/\s+/g, ' ').trim();
+    const text = `${heading}. ${body}`.slice(0, 6000);
     if (text) {
       trackEvent('voice_readout_triggered', { context: 'page', route: loc });
       speak(text);
     }
   };
+
+  // Alt+R reads the current page aloud for blind and low-vision users.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'r') {
+        event.preventDefault();
+        readCurrentPage();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   return (
     <div className="min-h-[100dvh] md:flex">
@@ -106,6 +121,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <Link
                 key={n.href}
                 href={n.href}
+                aria-current={active ? 'page' : undefined}
                 data-testid={`link-nav-${n.href === '/' ? 'today' : n.href.slice(1)}`}
                 className={cn(
                   'relative group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-colors',
@@ -180,6 +196,8 @@ export function Shell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={readCurrentPage}
+            aria-keyshortcuts="Alt+R"
+            title="Read this page aloud (Alt+R)"
             data-testid="button-read-aloud-desktop"
             className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-sidebar-foreground/85 hover:bg-white/5 transition"
           >
@@ -257,6 +275,8 @@ export function Shell({ children }: { children: ReactNode }) {
               type="button"
               onClick={readCurrentPage}
               aria-label={speaking ? 'Stop reading page aloud' : 'Read page aloud'}
+              aria-keyshortcuts="Alt+R"
+              title={speaking ? 'Stop reading (Alt+R)' : 'Read this page aloud (Alt+R)'}
               data-testid="button-read-aloud-mobile"
               className={cn(
                 'flex h-8 w-8 items-center justify-center rounded-full transition',
@@ -304,7 +324,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
 
       {/* Main Content with smooth Framer Motion page transitions */}
-      <main id="main-content" className="flex-1 min-w-0 px-5 pt-5 pb-24 md:px-12 md:py-12 max-w-6xl">
+      <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 px-5 pt-5 pb-24 md:px-12 md:py-12 max-w-6xl focus:outline-none">
         <AnimatePresence mode="wait">
           <motion.div
             key={loc}
@@ -321,7 +341,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {/* Compact, Transparent Instagram-style Bottom Navigation Bar — NO boxed rectangle on click */}
       <nav
         aria-label="Primary mobile navigation"
-        className="md:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2.5rem)] max-w-[310px] rounded-full bg-sidebar/55 backdrop-blur-2xl text-sidebar-foreground border border-white/15 shadow-[0_8px_28px_-8px_rgba(17,19,39,0.42)] px-3 py-1"
+        className="md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2.5rem)] max-w-[310px] rounded-full bg-sidebar/55 backdrop-blur-2xl text-sidebar-foreground border border-white/15 shadow-[0_8px_28px_-8px_rgba(17,19,39,0.42)] px-3 py-1"
       >
         <div className="grid grid-cols-5 items-center">
           {mobileItems.map((n) => {
@@ -351,13 +371,15 @@ export function Shell({ children }: { children: ReactNode }) {
                 >
                   <n.icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.4 : 1.75} />
                 </motion.div>
-                <div className="h-1.5 flex items-center justify-center mt-0.5">
-                  {active && (
+                <div className="mt-0.5 flex h-3 items-center justify-center">
+                  {active ? (
                     <motion.span
                       layoutId="ig-bottom-nav-dot"
                       transition={{ type: 'spring', stiffness: 520, damping: 28 }}
                       className="h-1 w-1 rounded-full bg-sidebar-primary"
                     />
+                  ) : (
+                    <span className="text-[9px] leading-none tracking-wide opacity-90">{n.short}</span>
                   )}
                 </div>
               </Link>
@@ -435,6 +457,40 @@ export function Shell({ children }: { children: ReactNode }) {
                       ))}
                     </div>
                   </div>
+                  <div>
+                    <div className="text-xs font-medium mb-2">Colour vision</div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(
+                        [
+                          ['none', 'Standard'],
+                          ['protanopia', 'Protanopia'],
+                          ['deuteranopia', 'Deuteranopia'],
+                          ['tritanopia', 'Tritanopia'],
+                        ] as [ColorVisionMode, string][]
+                      ).map(([mode, label]) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          aria-pressed={settings.colorVision === mode}
+                          onClick={() => {
+                            updateSetting('colorVision', mode);
+                            trackEvent('accessibility_setting_changed', { setting: 'colour_vision', value: mode });
+                          }}
+                          className={cn(
+                            'rounded-xl border px-2 py-2 text-xs font-medium transition',
+                            settings.colorVision === mode
+                              ? 'bg-primary text-primary-foreground border-primary'
+                              : 'border-border bg-card hover:border-accent',
+                          )}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="mt-1.5 text-[11px] text-muted-foreground">
+                      Swaps green/red or blue/yellow status colours for a colour-blind safe palette.
+                    </p>
+                  </div>
                   <ToggleRow
                     label="High-contrast mode"
                     desc="Sharper borders and WCAG AAA contrast"
@@ -453,6 +509,38 @@ export function Shell({ children }: { children: ReactNode }) {
                       trackEvent('accessibility_setting_changed', { setting: 'voice_guidance', value: v });
                     }}
                   />
+                  <div>
+                    <div className="text-xs font-medium mb-2">Reading speed</div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(
+                        [
+                          ['normal', 'Normal'],
+                          ['slow', 'Slower'],
+                        ] as [SpeechPace, string][]
+                      ).map(([pace, label]) => (
+                        <button
+                          key={pace}
+                          type="button"
+                          aria-pressed={settings.speechPace === pace}
+                          onClick={() => {
+                            updateSetting('speechPace', pace);
+                            trackEvent('accessibility_setting_changed', { setting: 'speech_pace', value: pace });
+                          }}
+                          className={cn(
+                            'rounded-xl border px-2 py-2 text-xs font-medium transition',
+                            settings.speechPace === pace
+                              ? 'bg-primary text-primary-foreground border-primary'
+                              : 'border-border bg-card hover:border-accent',
+                          )}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="mt-1.5 text-[11px] text-muted-foreground">
+                      Blind and low-vision readers can also press <kbd className="rounded bg-muted px-1 py-0.5 font-mono text-[10px]">Alt</kbd> + <kbd className="rounded bg-muted px-1 py-0.5 font-mono text-[10px]">R</kbd> anywhere to hear the page.
+                    </p>
+                  </div>
                 </div>
 
                 {/* Deaf / Hard of Hearing */}
@@ -605,7 +693,10 @@ export function Panel({ children, className, delay = 0 }: { children: ReactNode;
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: delay / 1000, ease: [0.22, 1, 0.36, 1] }}
-      className={cn('rounded-2xl border border-card-border bg-card p-6 transition-shadow hover:shadow-sm', className)}
+      className={cn(
+        'rounded-2xl border border-card-border bg-card p-6 transition-[box-shadow,border-color,transform] duration-300 hover:border-accent/40 hover:shadow-md',
+        className,
+      )}
     >
       {children}
     </motion.section>
@@ -618,7 +709,7 @@ export function Shimmer({ className }: { className?: string }) {
 
 export function ErrorState({ onRetry, what }: { onRetry: () => void; what: string }) {
   return (
-    <div className="rounded-2xl border border-dashed border-destructive/40 p-8 text-center">
+    <div role="alert" className="rounded-2xl border border-dashed border-destructive/40 p-8 text-center">
       <p className="font-display text-xl">We couldn&apos;t reach {what}.</p>
       <p className="text-sm text-muted-foreground mt-1">Your records are safe. Try again in a moment.</p>
       <button onClick={onRetry} data-testid="button-retry" className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground">
@@ -635,6 +726,7 @@ export function Chip({ on, onClick, children, testId }: { on: boolean; onClick: 
       whileTap={{ scale: 0.94 }}
       onClick={onClick}
       data-testid={testId}
+      aria-pressed={on}
       className={cn('rounded-full border px-3.5 py-1.5 text-sm transition-colors', on ? 'bg-primary text-primary-foreground border-primary' : 'border-border hover:border-accent')}
     >
       {children}

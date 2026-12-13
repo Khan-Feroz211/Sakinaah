@@ -76,17 +76,20 @@ class _PrayerTimesList extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        title: Text(
-          _prayerDisplayName(prayer),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        trailing: Text(
-          _formatTime(time),
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+      child: MergeSemantics(
+        child: ListTile(
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          title: Text(
+            _prayerDisplayName(prayer),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          trailing: Text(
+            _formatTime(time),
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
         ),
       ),
     );

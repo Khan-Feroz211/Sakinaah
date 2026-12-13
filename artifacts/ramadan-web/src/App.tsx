@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MotionConfig } from 'framer-motion';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -9,6 +10,7 @@ import { I18nProvider } from '@/lib/i18n';
 import { LocationProvider } from '@/lib/location';
 import { PrayerThemeProvider } from '@/lib/prayer-theme';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { LocationSync } from '@/components/location-sync';
 import AuthPage from '@/pages/auth';
 import NotFound from '@/pages/not-found';
 import Today from '@/pages/today';
@@ -65,32 +67,37 @@ function AuthGate() {
   }
 
   return (
-    <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-      <Router />
-    </WouterRouter>
+    <>
+      <LocationSync />
+      <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+        <Router />
+      </WouterRouter>
+    </>
   );
 }
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <ToastProvider>
-          <PrayerThemeProvider>
-            <I18nProvider>
-              <LocationProvider>
-                <AccessibilityProvider>
-                  <AuthProvider>
-                    <AuthGate />
-                  </AuthProvider>
-                </AccessibilityProvider>
-              </LocationProvider>
-            </I18nProvider>
-          </PrayerThemeProvider>
-          <Toaster />
-        </ToastProvider>
-      </TooltipProvider>
-    </QueryClientProvider>
+    <MotionConfig reducedMotion="user">
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <ToastProvider>
+            <PrayerThemeProvider>
+              <I18nProvider>
+                <LocationProvider>
+                  <AccessibilityProvider>
+                    <AuthProvider>
+                      <AuthGate />
+                    </AuthProvider>
+                  </AccessibilityProvider>
+                </LocationProvider>
+              </I18nProvider>
+            </PrayerThemeProvider>
+            <Toaster />
+          </ToastProvider>
+        </TooltipProvider>
+      </QueryClientProvider>
+    </MotionConfig>
   );
 }
 

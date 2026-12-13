@@ -48,6 +48,33 @@ const LABEL: Record<PrayerLogInputStatus, string> = {
 
 const LEAD_OPTIONS = [0, 5, 10, 15];
 
+/** Current wall-clock minutes and date key in the prayer schedule's time zone. */
+function nowInZone(timeZone: string): { minutes: number; dayKey: string } {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(new Date());
+    const read = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+    const hour = Number(read('hour')) % 24;
+    return {
+      minutes: hour * 60 + Number(read('minute')),
+      dayKey: `${read('year')}-${read('month')}-${read('day')}`,
+    };
+  } catch {
+    const now = new Date();
+    return {
+      minutes: now.getHours() * 60 + now.getMinutes(),
+      dayKey: now.toISOString().slice(0, 10),
+    };
+  }
+}
+
 export default function Prayers() {
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -127,9 +154,7 @@ export default function Prayers() {
     if (!q.data) return;
     const prayers = q.data.prayers;
     const check = () => {
-      const now = new Date();
-      const nowMin = now.getHours() * 60 + now.getMinutes();
-      const dayKey = now.toISOString().slice(0, 10);
+      const { minutes: nowMin, dayKey } = nowInZone(q.data.timeZone);
       for (const p of prayers) {
         const cfg = alarms[p.prayerName];
         if (!cfg?.enabled) continue;
@@ -212,7 +237,7 @@ export default function Prayers() {
       <PageHead
         eyebrow={`${t.date} · ${t.city}`}
         title="Prayers, Alarms & Qibla"
-        sub={`${t.calculationMethod} · ${t.madhab} madhab · Sample prayer times for the local demo`}
+        sub={`${t.calculationMethod} · ${t.madhab} madhab · computed for ${t.city}${t.estimated ? ' · high-latitude estimate' : ''}`}
       />
 
       {/* Travel Mode / Qasr Banner */}
@@ -247,7 +272,7 @@ export default function Prayers() {
           <div>
             <div className="font-medium">Namaz Alarms &amp; Reminder Chimes</div>
             <div className="text-xs text-muted-foreground">
-              Local demo uses a gentle chime with visual alerts and captions; it does not include recorded Adhan audio.
+              Reminders use a gentle chime with visual alerts and captions. Times come from your saved location and calculation method.
             </div>
           </div>
         </div>

@@ -20,8 +20,17 @@ export default defineConfig({
   },
   server: {
     host: '0.0.0.0',
+    port: 5178,
+    strictPort: true,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:4000',
+        changeOrigin: false,
+      },
+    },
   },
   preview: {
     host: '0.0.0.0',
+    port: 5178,
   },
 });

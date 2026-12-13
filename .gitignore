@@ -1,2 +1,17 @@
 node_modules/
 dist/
+coverage/
+
+# Local environment files (keep checked-in examples)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Local Postgres data / logs
+pgdata/
+*.log
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db

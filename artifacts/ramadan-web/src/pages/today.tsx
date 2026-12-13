@@ -32,30 +32,45 @@ import { useLiveLocation } from '@/lib/location';
 import { usePrayerTheme, type PrayerPhase } from '@/lib/prayer-theme';
 import { cn } from '@/lib/utils';
 
-function computeCountdown(suhoorStr: string, iftarStr: string) {
-  const now = new Date();
+function zoneClock(timeZone: string) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).formatToParts(new Date());
+    const read = (type: string) => Number(parts.find((part) => part.type === type)?.value ?? 0);
+    return { hour: read('hour') % 24, minute: read('minute'), second: read('second') };
+  } catch {
+    const now = new Date();
+    return { hour: now.getHours(), minute: now.getMinutes(), second: now.getSeconds() };
+  }
+}
+
+function computeCountdown(suhoorStr: string, iftarStr: string, timeZone: string) {
+  const now = zoneClock(timeZone);
   const [sh, sm] = suhoorStr.split(':').map(Number);
   const [ih, im] = iftarStr.split(':').map(Number);
+  const nowMinutes = now.hour * 60 + now.minute;
+  const suhoorMinutes = (sh || 4) * 60 + (sm || 56);
+  const iftarMinutes = (ih || 18) * 60 + (im || 22);
 
-  const suhoor = new Date(now);
-  suhoor.setHours(sh || 4, sm || 56, 0, 0);
-
-  const iftar = new Date(now);
-  iftar.setHours(ih || 18, im || 22, 0, 0);
-
-  let target = iftar;
-  let label = 'Until Iftar';
-  if (now < suhoor) {
-    target = suhoor;
+  let diffMinutes: number;
+  let label: string;
+  if (nowMinutes < suhoorMinutes) {
+    diffMinutes = suhoorMinutes - nowMinutes;
     label = 'Until Suhoor ends';
-  } else if (now >= iftar) {
-    const nextSuhoor = new Date(suhoor);
-    nextSuhoor.setDate(nextSuhoor.getDate() + 1);
-    target = nextSuhoor;
+  } else if (nowMinutes < iftarMinutes) {
+    diffMinutes = iftarMinutes - nowMinutes;
+    label = 'Until Iftar';
+  } else {
+    diffMinutes = 1440 - nowMinutes + suhoorMinutes;
     label = 'Until tomorrow Suhoor';
   }
 
-  const diffSec = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
+  const diffSec = Math.max(0, diffMinutes * 60 - now.second);
   const hrs = String(Math.floor(diffSec / 3600)).padStart(2, '0');
   const mins = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
   const secs = String(diffSec % 60).padStart(2, '0');
@@ -90,10 +105,22 @@ export default function Today() {
   if (summary.isError || !summary.data) return <ErrorState what="today's overview" onRetry={() => summary.refetch()} />;
 
   const d = summary.data;
-  const today = logs.data?.find((l) => l.dayNumber === d.currentRamadanDay);
+  const ramadanActive = d.ramadanStatus === 'during' && d.currentRamadanDay !== null;
+  const today = ramadanActive ? logs.data?.find((l) => l.dayNumber === d.currentRamadanDay) : undefined;
   const v = verse.data ?? d.dailyVerse;
   void tick;
-  const countdown = computeCountdown(d.suhoorEndsAt, d.iftarAt);
+  const countdown = computeCountdown(d.suhoorEndsAt, d.iftarAt, d.preferences.timeZone ?? 'UTC');
+  const ramadanStartLabel = new Date(`${d.ramadanStartDate}T12:00:00`).toLocaleDateString(undefined, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+  const pageTitle = ramadanActive
+    ? `Day ${d.currentRamadanDay} of Ramadan`
+    : d.daysUntilRamadan > 0
+      ? `Ramadan begins in ${d.daysUntilRamadan} day${d.daysUntilRamadan === 1 ? '' : 's'}`
+      : 'Ramadan Mubarak';
 
   const checkinOptions: { s: FastingLogInputStatus; label: string; hint: string }[] = [
     { s: 'fasted', label: t.iFasted, hint: 'Alhamdulillah' },
@@ -101,23 +128,26 @@ export default function Today() {
     { s: 'missed', label: t.notToday, hint: "We'll plan a makeup gently" },
   ];
 
-  const checkIn = (s: FastingLogInputStatus) =>
+  const checkIn = (s: FastingLogInputStatus) => {
+    if (d.currentRamadanDay === null) return;
+    const dayNumber = d.currentRamadanDay;
     upsert.mutate(
-      { dayNumber: d.currentRamadanDay, data: { status: s } },
+      { dayNumber, data: { status: s } },
       {
         onSuccess: () => {
           trackEvent('fasting_checked_in', {
-            day_number: d.currentRamadanDay,
+            day_number: dayNumber,
             status: s,
             source: 'today_dashboard',
           });
           qc.invalidateQueries({ queryKey: getListFastingLogsQueryKey() });
           qc.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
-          toast({ title: 'Recorded with care', description: `Day ${d.currentRamadanDay} noted.` });
+          toast({ title: 'Recorded with care', description: `Day ${dayNumber} noted.` });
         },
         onError: () => toast({ title: 'Could not save', description: 'Please try again.', variant: 'destructive' }),
       },
     );
+  };
 
   const phaseLabels: Record<PrayerPhase, string> = {
     fajr: t.fajr,
@@ -132,7 +162,7 @@ export default function Today() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageHead
           eyebrow={d.hijriDate}
-          title={`Day ${d.currentRamadanDay} of Ramadan`}
+          title={pageTitle}
           sub={`${d.preferences.currentCity} · ${d.prayersCompletedToday} of ${d.totalPrayersToday} prayers offered today`}
         />
         <button
@@ -226,6 +256,9 @@ export default function Today() {
             <span
               className="font-mono text-2xl md:text-3xl tracking-wider"
               style={{ color: sky.accentColor }}
+              role="timer"
+              aria-live="off"
+              aria-label={`${countdown.label}: ${countdown.clock}`}
               data-testid="text-live-countdown"
             >
               {countdown.clock}
@@ -267,6 +300,7 @@ export default function Today() {
                       trackEvent('prayer_sky_phase_previewed', { phase: ph });
                     }}
                     data-testid={`button-sky-${ph}`}
+                    aria-pressed={selected}
                     className={cn(
                       'rounded-full px-2.5 py-1 text-[11px] font-medium transition',
                       selected ? 'bg-white text-slate-900 shadow-sm' : 'bg-white/15 text-white/85 hover:bg-white/25',
@@ -286,37 +320,64 @@ export default function Today() {
 
         {/* Compassionate Daily Check-In with spring press feedback */}
         <Panel className="lg:col-span-2" delay={80}>
-          <div className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Today&apos;s check-in</div>
-          <p className="font-display text-2xl mt-1 mb-5">{t.howWasFast}</p>
-          <div className="space-y-2.5">
-            {checkinOptions.map((c) => {
-              const on = today?.status === c.s;
-              return (
-                <motion.button
-                  key={c.s}
-                  whileHover={{ x: 2 }}
-                  whileTap={{ scale: 0.97 }}
-                  disabled={upsert.isPending}
-                  onClick={() => checkIn(c.s)}
-                  data-testid={`button-checkin-${c.s}`}
-                  className={cn(
-                    'w-full flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors',
-                    on ? 'border-accent bg-accent/15' : 'border-border hover:border-accent/60',
-                  )}
-                >
-                  <span>
-                    <span className="block font-medium">{c.label}</span>
-                    <span className="text-xs text-muted-foreground">{c.hint}</span>
-                  </span>
-                  <motion.span
-                    animate={{ scale: on ? [0.85, 1.15, 1] : 1 }}
-                    transition={{ type: 'spring', stiffness: 450, damping: 22 }}
-                    className={cn('h-5 w-5 rounded-full border-2', on ? 'border-accent bg-accent' : 'border-border')}
-                  />
-                </motion.button>
-              );
-            })}
-          </div>
+          {ramadanActive ? (
+            <>
+              <div className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Today&apos;s check-in</div>
+              <p className="font-display text-2xl mt-1 mb-5">{t.howWasFast}</p>
+              <div className="space-y-2.5">
+                {checkinOptions.map((c) => {
+                  const on = today?.status === c.s;
+                  return (
+                    <motion.button
+                      key={c.s}
+                      whileHover={{ x: 2 }}
+                      whileTap={{ scale: 0.97 }}
+                      disabled={upsert.isPending}
+                      onClick={() => checkIn(c.s)}
+                      data-testid={`button-checkin-${c.s}`}
+                      aria-pressed={on}
+                      className={cn(
+                        'w-full flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors',
+                        on ? 'border-accent bg-accent/15' : 'border-border hover:border-accent/60',
+                      )}
+                    >
+                      <span>
+                        <span className="block font-medium">{c.label}</span>
+                        <span className="text-xs text-muted-foreground">{c.hint}</span>
+                      </span>
+                      <motion.span
+                        animate={{ scale: on ? [0.85, 1.15, 1] : 1 }}
+                        transition={{ type: 'spring', stiffness: 450, damping: 22 }}
+                        className={cn('h-5 w-5 rounded-full border-2', on ? 'border-accent bg-accent' : 'border-border')}
+                      />
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Counting down</div>
+              <p className="font-display text-2xl mt-1">{d.ramadanLabel}</p>
+              <div className="mt-5 rounded-2xl border border-accent/30 bg-accent/10 px-4 py-4">
+                <div className="text-xs uppercase tracking-[0.18em] text-accent">First fast</div>
+                <div className="font-display text-xl mt-1" data-testid="text-ramadan-start">
+                  {ramadanStartLabel}
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  {d.daysUntilRamadan} day{d.daysUntilRamadan === 1 ? '' : 's'} to prepare. Review last season&apos;s
+                  Qaza fasts in the Ramadan calendar while you wait.
+                </p>
+              </div>
+              <Link
+                href="/ramadan"
+                className="mt-4 inline-flex items-center gap-1 text-sm text-accent"
+                data-testid="link-ramadan-calendar"
+              >
+                Open Ramadan calendar <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </>
+          )}
         </Panel>
 
         {/* Live Quran Foundation Verse + Suhoor/Iftar Duas */}

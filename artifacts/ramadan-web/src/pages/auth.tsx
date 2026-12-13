@@ -313,14 +313,15 @@ export default function AuthPage() {
               </h2>
               <p className="text-sm text-muted-foreground mt-1.5">
                 {mode === 'login'
-                  ? 'Sign in to this browser’s local Sakinah profile to continue your Ramadan journey.'
-                  : 'Create a local profile to keep fasting logs, prayer check-ins, and preferences on this device.'}
+                  ? 'Sign in to your private Sakinah account to continue your Ramadan journey on any device.'
+                  : 'Create a private account to keep fasting logs, prayer check-ins, and preferences synced everywhere.'}
               </p>
             </motion.div>
           </AnimatePresence>
 
           <p className="mb-5 rounded-xl border border-accent/30 bg-accent/10 px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
-            Local demo only: profiles and worship data stay in this browser and are not synced or protected by a server account.
+            Your account is protected with a server-side password hash and an HTTP-only session cookie. Worship data is
+            private to your account.
           </p>
 
           <AnimatePresence mode="wait">

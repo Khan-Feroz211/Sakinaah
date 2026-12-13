@@ -2,6 +2,9 @@
 /// on app lifecycle events.
 library;
 
+// Named parameters stay public; the backed fields are private by design.
+// ignore_for_file: prefer_initializing_formals
+
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -24,7 +27,6 @@ class AlarmSyncManager with WidgetsBindingObserver {
     required this.getAlarmConfig,
   }) : _prayerTimeService = prayerTimeService,
        _alarmScheduler = alarmScheduler;
-
   final PrayerTimeService _prayerTimeService;
   final AlarmScheduler _alarmScheduler;
 

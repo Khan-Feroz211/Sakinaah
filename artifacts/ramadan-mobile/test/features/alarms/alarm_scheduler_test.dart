@@ -14,7 +14,8 @@ void main() {
     tz.initializeTimeZones();
     tz.setLocalLocation(tz.getLocation('UTC'));
 
-    // Register fallback values for mocktail
+    // registerFallbackValue is required for every non-primitive named argument
+    // passed to any(named: ...).
     registerFallbackValue(
       const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
@@ -24,39 +25,46 @@ void main() {
     registerFallbackValue(tz.TZDateTime.now(tz.local));
     registerFallbackValue(const NotificationDetails());
     registerFallbackValue(AndroidScheduleMode.exactAllowWhileIdle);
-    registerFallbackValue(UILocalNotificationDateInterpretation.absoluteTime);
   });
 
   group('AlarmScheduler', () {
     late MockFlutterLocalNotificationsPlugin mockPlugin;
     late AlarmScheduler scheduler;
 
+    void stubSchedule() {
+      when(
+        () => mockPlugin.zonedSchedule(
+          id: any(named: 'id'),
+          title: any(named: 'title'),
+          body: any(named: 'body'),
+          scheduledDate: any(named: 'scheduledDate'),
+          notificationDetails: any(named: 'notificationDetails'),
+          androidScheduleMode: any(named: 'androidScheduleMode'),
+        ),
+      ).thenAnswer((_) async {});
+    }
+
     setUp(() {
       mockPlugin = MockFlutterLocalNotificationsPlugin();
       scheduler = AlarmScheduler(plugin: mockPlugin);
 
-      // Setup default mocks
-      when(() => mockPlugin.initialize(any())).thenAnswer((_) async => true);
-      when(() => mockPlugin.cancelAll()).thenAnswer((_) async {});
       when(
-        () => mockPlugin.zonedSchedule(
-          any(),
-          any(),
-          any(),
-          any(),
-          any(),
-          androidScheduleMode: any(named: 'androidScheduleMode'),
-          uiLocalNotificationDateInterpretation: any(
-            named: 'uiLocalNotificationDateInterpretation',
-          ),
+        () => mockPlugin.initialize(
+          settings: any(named: 'settings'),
         ),
-      ).thenAnswer((_) async {});
+      ).thenAnswer((_) async => true);
+      when(() => mockPlugin.cancelAll()).thenAnswer((_) async {});
+      stubSchedule();
     });
 
     test('initialize configures notification settings', () async {
       await scheduler.initialize();
 
-      verify(() => mockPlugin.initialize(any())).called(1);
+      verify(
+        () => mockPlugin.initialize(
+          settings: any(named: 'settings'),
+        ),
+      ).called(1);
     });
 
     test('sync cancels all alarms before scheduling new ones', () async {
@@ -71,15 +79,12 @@ void main() {
       verifyInOrder([
         () => mockPlugin.cancelAll(),
         () => mockPlugin.zonedSchedule(
-          any(),
-          any(),
-          any(),
-          any(),
-          any(),
+          id: any(named: 'id'),
+          title: any(named: 'title'),
+          body: any(named: 'body'),
+          scheduledDate: any(named: 'scheduledDate'),
+          notificationDetails: any(named: 'notificationDetails'),
           androidScheduleMode: any(named: 'androidScheduleMode'),
-          uiLocalNotificationDateInterpretation: any(
-            named: 'uiLocalNotificationDateInterpretation',
-          ),
         ),
       ]);
     });
@@ -98,24 +103,21 @@ void main() {
 
         final captured = verify(
           () => mockPlugin.zonedSchedule(
-            captureAny(),
-            captureAny(),
-            captureAny(),
-            captureAny(),
-            captureAny(),
+            id: captureAny(named: 'id'),
+            title: captureAny(named: 'title'),
+            body: captureAny(named: 'body'),
+            scheduledDate: any(named: 'scheduledDate'),
+            notificationDetails: captureAny(named: 'notificationDetails'),
             androidScheduleMode: any(named: 'androidScheduleMode'),
-            uiLocalNotificationDateInterpretation: any(
-              named: 'uiLocalNotificationDateInterpretation',
-            ),
           ),
         ).captured;
 
-        expect(captured.length, 5);
         expect(captured[0], 0); // notification ID
-        expect(captured[1], 'Time for Fajr prayer'); // title
-        expect(captured[2], 'It is time for Fajr prayer'); // body
+        expect(captured[1], isA<NotificationDetails>()); // details
+        expect(captured[2], 'Time for Fajr prayer'); // title
+        expect(captured[3], 'It is time for Fajr prayer'); // body
 
-        final details = captured[4] as NotificationDetails;
+        final details = captured[1] as NotificationDetails;
 
         // Verify Android uses default sound (null)
         expect(details.android?.sound, isNull);
@@ -150,47 +152,18 @@ void main() {
 
       await scheduler.sync(alarms);
 
-      verify(
-        () => mockPlugin.zonedSchedule(
-          0,
-          any(),
-          any(),
-          any(),
-          any(),
-          androidScheduleMode: any(named: 'androidScheduleMode'),
-          uiLocalNotificationDateInterpretation: any(
-            named: 'uiLocalNotificationDateInterpretation',
+      for (var id = 0; id < alarms.length; id++) {
+        verify(
+          () => mockPlugin.zonedSchedule(
+            id: id,
+            title: any(named: 'title'),
+            body: any(named: 'body'),
+            scheduledDate: any(named: 'scheduledDate'),
+            notificationDetails: any(named: 'notificationDetails'),
+            androidScheduleMode: any(named: 'androidScheduleMode'),
           ),
-        ),
-      ).called(1);
-
-      verify(
-        () => mockPlugin.zonedSchedule(
-          1,
-          any(),
-          any(),
-          any(),
-          any(),
-          androidScheduleMode: any(named: 'androidScheduleMode'),
-          uiLocalNotificationDateInterpretation: any(
-            named: 'uiLocalNotificationDateInterpretation',
-          ),
-        ),
-      ).called(1);
-
-      verify(
-        () => mockPlugin.zonedSchedule(
-          2,
-          any(),
-          any(),
-          any(),
-          any(),
-          androidScheduleMode: any(named: 'androidScheduleMode'),
-          uiLocalNotificationDateInterpretation: any(
-            named: 'uiLocalNotificationDateInterpretation',
-          ),
-        ),
-      ).called(1);
+        ).called(1);
+      }
     });
 
     test('cancelAll clears all scheduled alarms', () async {
@@ -210,22 +183,17 @@ void main() {
 
       final captured = verify(
         () => mockPlugin.zonedSchedule(
-          any(),
-          any(),
-          any(),
-          any(),
-          captureAny(),
+          id: any(named: 'id'),
+          title: any(named: 'title'),
+          body: any(named: 'body'),
+          scheduledDate: any(named: 'scheduledDate'),
+          notificationDetails: captureAny(named: 'notificationDetails'),
           androidScheduleMode: captureAny(named: 'androidScheduleMode'),
-          uiLocalNotificationDateInterpretation: captureAny(
-            named: 'uiLocalNotificationDateInterpretation',
-          ),
         ),
       ).captured;
 
       final details = captured[0] as NotificationDetails;
       final scheduleMode = captured[1] as AndroidScheduleMode;
-      final interpretation =
-          captured[2] as UILocalNotificationDateInterpretation;
 
       // Verify Android settings
       expect(details.android?.importance, Importance.max);
@@ -237,11 +205,6 @@ void main() {
       expect(details.iOS?.presentAlert, isTrue);
       expect(details.iOS?.presentBadge, isTrue);
       expect(details.iOS?.presentSound, isTrue);
-
-      expect(
-        interpretation,
-        UILocalNotificationDateInterpretation.absoluteTime,
-      );
     });
 
     test('uses correct prayer display names in notifications', () async {
@@ -256,19 +219,7 @@ void main() {
       for (final (prayer, expectedName) in prayers) {
         reset(mockPlugin);
         when(() => mockPlugin.cancelAll()).thenAnswer((_) async {});
-        when(
-          () => mockPlugin.zonedSchedule(
-            any(),
-            any(),
-            any(),
-            any(),
-            any(),
-            androidScheduleMode: any(named: 'androidScheduleMode'),
-            uiLocalNotificationDateInterpretation: any(
-              named: 'uiLocalNotificationDateInterpretation',
-            ),
-          ),
-        ).thenAnswer((_) async {});
+        stubSchedule();
 
         final alarm = ScheduledAlarm(
           prayer: prayer,
@@ -280,15 +231,12 @@ void main() {
 
         final captured = verify(
           () => mockPlugin.zonedSchedule(
-            any(),
-            captureAny(),
-            captureAny(),
-            any(),
-            any(),
+            id: any(named: 'id'),
+            title: captureAny(named: 'title'),
+            body: captureAny(named: 'body'),
+            scheduledDate: any(named: 'scheduledDate'),
+            notificationDetails: any(named: 'notificationDetails'),
             androidScheduleMode: any(named: 'androidScheduleMode'),
-            uiLocalNotificationDateInterpretation: any(
-              named: 'uiLocalNotificationDateInterpretation',
-            ),
           ),
         ).captured;
 

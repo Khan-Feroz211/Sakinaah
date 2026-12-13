@@ -39,7 +39,7 @@ class InfoBanner extends StatelessWidget {
       message: 'Location permission denied. Using saved location.',
       icon: Icons.location_off,
       action: onOpenSettings != null
-          ? _BannerAction(
+          ? BannerAction(
               label: 'Settings',
               onPressed: onOpenSettings,
             )
@@ -54,7 +54,7 @@ class InfoBanner extends StatelessWidget {
   final IconData icon;
 
   /// An optional action button displayed at the end of the banner.
-  final _BannerAction? action;
+  final BannerAction? action;
 
   @override
   Widget build(BuildContext context) {
@@ -101,8 +101,8 @@ class InfoBanner extends StatelessWidget {
 }
 
 /// An action button displayed in an [InfoBanner].
-class _BannerAction {
-  const _BannerAction({
+class BannerAction {
+  const BannerAction({
     required this.label,
     required this.onPressed,
   });

@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/api_client.dart';
 import '../../data/api_failure.dart';
 import '../../data/api_models.dart';
-import '../../data/location_service.dart';
 import '../../domain/models.dart';
 
 /// The outcome of loading nearby iftar places.

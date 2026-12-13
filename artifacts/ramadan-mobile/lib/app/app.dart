@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'router.dart';
@@ -21,7 +21,7 @@ class _AppView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     return MaterialApp.router(
-      title: 'Ramadan Companion',
+      title: 'Sakinah — Ramadan Companion',
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       routerConfig: router,

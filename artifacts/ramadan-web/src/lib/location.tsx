@@ -17,7 +17,7 @@ export interface LiveGeoState {
 
 const KAABA_LAT = 21.4225;
 const KAABA_LNG = 39.8262;
-const STORAGE_KEY = 'sakinah_live_geo_v2';
+const STORAGE_KEY = 'sakinah_live_geo_v3';
 
 function toRad(deg: number) {
   return (deg * Math.PI) / 180;
@@ -55,7 +55,7 @@ const INITIAL_GEO: LiveGeoState = {
   city: 'Islamabad',
   region: null,
   country: null,
-  displayName: 'Islamabad · demo location',
+  displayName: 'Islamabad',
   source: 'none',
   accuracyMeters: null,
   updatedAt: null,
@@ -70,6 +70,26 @@ const LocationContext = createContext<LocationContextValue>({
   stopLiveLocation: () => {},
   refreshAutoCity: async () => {},
 });
+
+interface ResolvedLocation {
+  city?: string | null;
+  region?: string | null;
+  country?: string | null;
+  displayName?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  source?: 'gps' | 'ip' | 'fallback' | 'saved';
+}
+
+async function resolveLocation(query: string): Promise<ResolvedLocation | null> {
+  try {
+    const response = await fetch(`/api/geo/resolve${query}`, { credentials: 'include' });
+    if (!response.ok) return null;
+    return (await response.json()) as ResolvedLocation;
+  } catch {
+    return null;
+  }
+}
 
 export function LocationProvider({ children }: { children: ReactNode }) {
   const [geo, setGeo] = useState<LiveGeoState>(() => {
@@ -120,33 +140,61 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const resolveCityForCoords = useCallback(
-    async (lat: number, lng: number, accuracy: number | null, status: LiveGeoState['status'], source: 'gps' | 'ip') => {
-      const updatedAt = new Date().toISOString();
-      const next: LiveGeoState = {
-        lat,
-        lng,
-        city: null,
-        region: null,
-        country: null,
-        displayName: `${lat.toFixed(2)}°, ${lng.toFixed(2)}° · GPS`,
-        source,
-        accuracyMeters: accuracy !== null ? Math.round(accuracy) : null,
-        updatedAt,
-        status,
-        qiblaBearingDeg: computeQiblaBearing(lat, lng),
-        makkahDistanceKm: haversineKm(lat, lng, KAABA_LAT, KAABA_LNG),
-      };
-
+  const commitGeo = useCallback(
+    (next: LiveGeoState) => {
       persistGeo(next);
       setGeo(next);
     },
     [persistGeo],
   );
 
+  const buildGeo = useCallback(
+    (
+      lat: number,
+      lng: number,
+      status: LiveGeoState['status'],
+      source: LiveGeoState['source'],
+      accuracy: number | null,
+      place?: ResolvedLocation | null,
+    ): LiveGeoState => ({
+      lat,
+      lng,
+      city: place?.city ?? null,
+      region: place?.region ?? null,
+      country: place?.country ?? null,
+      displayName:
+        place?.displayName ?? place?.city ?? `${lat.toFixed(2)}°, ${lng.toFixed(2)}°`,
+      source,
+      accuracyMeters: accuracy !== null ? Math.round(accuracy) : null,
+      updatedAt: new Date().toISOString(),
+      status,
+      qiblaBearingDeg: computeQiblaBearing(lat, lng),
+      makkahDistanceKm: haversineKm(lat, lng, KAABA_LAT, KAABA_LNG),
+    }),
+    [],
+  );
+
+  const resolveCityForCoords = useCallback(
+    async (lat: number, lng: number, accuracy: number | null, status: LiveGeoState['status'], source: 'gps' | 'ip') => {
+      // Show the coordinates immediately, then enrich with the real city name.
+      commitGeo(buildGeo(lat, lng, status, source, accuracy));
+      const place = await resolveLocation(`?lat=${lat}&lng=${lng}`);
+      if (place && typeof place.lat === 'number' && typeof place.lng === 'number') {
+        commitGeo(buildGeo(place.lat, place.lng, status, source, accuracy, place));
+      }
+    },
+    [buildGeo, commitGeo],
+  );
+
   const refreshAutoCity = useCallback(async () => {
-    setGeo((prev) => ({ ...prev, status: prev.status === 'watching' ? 'watching' : 'idle' }));
-  }, []);
+    setGeo((prev) => ({ ...prev, status: 'detecting' }));
+    const place = await resolveLocation('');
+    if (place && typeof place.lat === 'number' && typeof place.lng === 'number') {
+      commitGeo(buildGeo(place.lat, place.lng, 'idle', place.source === 'ip' ? 'ip' : 'saved', null, place));
+      return;
+    }
+    setGeo((prev) => ({ ...prev, status: 'idle' }));
+  }, [buildGeo, commitGeo]);
 
   const stopLiveLocation = useCallback(() => {
     if (watchIdRef.current !== null && 'geolocation' in navigator) {
@@ -183,7 +231,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     });
   }, [resolveCityForCoords]);
 
-  // Auto-detect real city on first mount (tries silent GPS if already granted, else instant IP city detection)
+  // Auto-detect real city on first mount: silent GPS when already granted, otherwise instant IP city detection.
   useEffect(() => {
     let cancelled = false;
     async function autoDetect() {

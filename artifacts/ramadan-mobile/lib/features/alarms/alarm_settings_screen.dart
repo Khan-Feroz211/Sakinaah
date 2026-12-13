@@ -183,7 +183,7 @@ class _PrayerAlarmCard extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
-          value: config.reciterId,
+          initialValue: config.reciterId,
           decoration: const InputDecoration(
             border: OutlineInputBorder(),
             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),

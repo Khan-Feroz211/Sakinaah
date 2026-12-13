@@ -124,30 +124,20 @@ export default function Masjids() {
     enabled: geo.lat !== null && geo.lng !== null,
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
-      const examples = [
-        { id: 'demo-masjid', name: 'Sample Masjid', category: 'masjid' as const, north: 0.008, east: 0.005, address: 'Example only · verify locally' },
-        { id: 'demo-cafe', name: 'Sample Halal Cafe', category: 'halal_food' as const, north: -0.006, east: 0.009, address: 'Example only · not a real listing' },
-        { id: 'demo-market', name: 'Sample Dates & Water Stop', category: 'dates_water' as const, north: 0.004, east: -0.011, address: 'Example only · not a real listing' },
-        { id: 'demo-rest', name: 'Sample Highway Rest Stop', category: 'rest_stop' as const, north: -0.012, east: -0.004, address: 'Example only · not a real listing' },
-      ];
-      const places = examples.map((place, index) => {
-        const lat = effectiveLat + place.north;
-        const lng = effectiveLng + place.east;
-        const distanceKm = Math.hypot(place.north * 111, place.east * 85);
-        return {
-          id: place.id,
-          name: place.name,
-          category: place.category,
-          lat,
-          lng,
-          distanceKm,
-          etaMinutes: Math.max(2, Math.round(distanceKm * 3)),
-          address: place.address,
-          tags: ['local demo'],
-          openNowHint: index === 0 ? 'Sample listing' : 'Not verified',
-        };
+      const params = new URLSearchParams({
+        lat: String(effectiveLat),
+        lng: String(effectiveLng),
+        radius: String(prefs.data?.travelMode ? 12000 : 6000),
       });
-      return { places, count: places.length, source: 'local-demo' };
+      const response = await fetch(`/api/places/iftar-nearby?${params.toString()}`, {
+        credentials: 'include',
+      });
+      if (!response.ok) throw new Error('Could not load nearby Iftar places.');
+      return (await response.json()) as {
+        places: NearbyIftarPlace[];
+        count: number;
+        source: string;
+      };
     },
   });
 
@@ -324,7 +314,7 @@ export default function Masjids() {
               Iftar &amp; Travel Stops in {geo.city || liveCityLabel}
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Local examples only — these are not real places or verified listings. Use GPS and a trusted map before traveling.
+              Live OpenStreetMap results around your location — confirm details and opening hours before travelling.
             </p>
           </div>
           <button

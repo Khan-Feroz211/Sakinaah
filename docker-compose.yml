@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sakinah-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sakinah
+      POSTGRES_PASSWORD: sakinah
+      POSTGRES_DB: sakinah
+    ports:
+      - '5544:5432'
+    volumes:
+      - sakinah-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U sakinah -d sakinah']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  sakinah-pgdata:

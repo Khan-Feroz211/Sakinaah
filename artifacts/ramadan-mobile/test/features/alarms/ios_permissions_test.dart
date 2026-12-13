@@ -94,7 +94,7 @@ void main() {
       test('returns true if already authorized', () async {
         // Simulate already authorized
         when(() => mockIosPlugin.checkPermissions()).thenAnswer(
-          (_) async => IOSNotificationPermissions(
+          (_) async => iosNotificationPermissions(
             alert: true,
             badge: false,
             sound: true,
@@ -134,7 +134,7 @@ void main() {
 
       test('returns false if alert permission is denied', () async {
         when(() => mockIosPlugin.checkPermissions()).thenAnswer(
-          (_) async => IOSNotificationPermissions(
+          (_) async => iosNotificationPermissions(
             alert: false,
             badge: false,
             sound: true,
@@ -155,7 +155,7 @@ void main() {
 
       test('returns false if sound permission is denied', () async {
         when(() => mockIosPlugin.checkPermissions()).thenAnswer(
-          (_) async => IOSNotificationPermissions(
+          (_) async => iosNotificationPermissions(
             alert: true,
             badge: false,
             sound: false,
@@ -239,7 +239,7 @@ void main() {
 
       test('returns true when both alert and sound are authorized', () async {
         when(() => mockIosPlugin.checkPermissions()).thenAnswer(
-          (_) async => IOSNotificationPermissions(
+          (_) async => iosNotificationPermissions(
             alert: true,
             badge: false,
             sound: true,
@@ -255,7 +255,7 @@ void main() {
 
       test('returns false when alert is denied', () async {
         when(() => mockIosPlugin.checkPermissions()).thenAnswer(
-          (_) async => IOSNotificationPermissions(
+          (_) async => iosNotificationPermissions(
             alert: false,
             badge: false,
             sound: true,
@@ -271,7 +271,7 @@ void main() {
 
       test('returns false when sound is denied', () async {
         when(() => mockIosPlugin.checkPermissions()).thenAnswer(
-          (_) async => IOSNotificationPermissions(
+          (_) async => iosNotificationPermissions(
             alert: true,
             badge: false,
             sound: false,
@@ -287,7 +287,7 @@ void main() {
 
       test('returns false when both alert and sound are denied', () async {
         when(() => mockIosPlugin.checkPermissions()).thenAnswer(
-          (_) async => IOSNotificationPermissions(
+          (_) async => iosNotificationPermissions(
             alert: false,
             badge: false,
             sound: false,
@@ -337,4 +337,23 @@ void main() {
       });
     });
   });
+}
+
+/// Test helper matching the older plugin API. The current
+/// flutter_local_notifications returns [NotificationsEnabledOptions], where the
+/// per-channel flags live on `isAlertEnabled` / `isSoundEnabled`.
+NotificationsEnabledOptions iosNotificationPermissions({
+  required bool alert,
+  required bool badge,
+  required bool sound,
+}) {
+  return NotificationsEnabledOptions(
+    isEnabled: true,
+    isSoundEnabled: sound,
+    isAlertEnabled: alert,
+    isBadgeEnabled: badge,
+    isProvisionalEnabled: false,
+    isCriticalEnabled: false,
+    isProvidesAppNotificationSettingsEnabled: false,
+  );
 }
