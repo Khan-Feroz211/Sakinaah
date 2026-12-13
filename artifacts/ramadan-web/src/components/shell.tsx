@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -27,6 +27,7 @@ import {
   ChevronDown,
   UserRound,
   Check,
+  RefreshCw,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAccessibility, type ColorVisionMode, type FontScale, type SpeechPace } from '@/lib/accessibility';
@@ -36,7 +37,63 @@ import { SignLanguageModal } from '@/components/sign-language-modal';
 
 import { useAuth } from '@/lib/auth';
 
-const SIDEBAR_KEY = 'sakinah-sidebar-collapsed';
+// v2 key so everyone starts with the full, readable sidebar.
+const SIDEBAR_KEY = 'sakinah-sidebar-collapsed-v2';
+
+const LOCALES: Record<LangCode, string> = {
+  en: 'en-GB',
+  ar: 'ar',
+  ur: 'ur-PK',
+  tr: 'tr-TR',
+  ms: 'ms-MY',
+  fr: 'fr-FR',
+};
+
+type Reflection = { text: string; arabic?: string; source: string };
+
+const REFLECTIONS: Reflection[] = [
+  { arabic: 'الصَّوْمُ جُنَّةٌ', text: 'Fasting is a shield.', source: 'Prophet Muhammad ﷺ · Sahih al-Bukhari' },
+  {
+    text: 'Whoever fasts Ramadan out of faith, seeking reward, will have his past sins forgiven.',
+    source: 'Sahih al-Bukhari & Muslim',
+  },
+  {
+    text: 'When Ramadan comes, the gates of Paradise are opened and the gates of the Fire are closed.',
+    source: 'Sahih al-Bukhari',
+  },
+  {
+    arabic: 'الصَّوْمُ لِي وَأَنَا أَجْزِي بِهِ',
+    text: 'Fasting is for Me, and I shall reward it.',
+    source: 'Hadith Qudsi · Sahih al-Bukhari',
+  },
+  {
+    text: 'Whoever feeds a person who is fasting earns the same reward, without diminishing the reward of the one who fasted.',
+    source: 'Sunan al-Tirmidhi',
+  },
+  {
+    text: 'Ramadan has come to you — a month of blessing, in which Allah covers you with mercy.',
+    source: 'Al-Bayhaqi',
+  },
+  {
+    arabic: 'شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ',
+    text: 'The month of Ramadan in which the Quran was revealed — a guidance for mankind.',
+    source: "Qur'an 2:185",
+  },
+  {
+    text: 'Whoever stands in prayer during Ramadan with faith and hope, his past sins will be forgiven.',
+    source: 'Sahih al-Bukhari',
+  },
+];
+
+/** Ticks once a second so the sidebar clock stays live. */
+function useNow() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
+}
 
 export function Crescent({ className }: { className?: string }) {
   return (
@@ -77,6 +134,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const { settings, updateSetting, resetSettings, speaking, speak, stopSpeaking } = useAccessibility();
   const { lang, setLang, t } = useI18n();
   const { user, logout, isSigningOut } = useAuth();
+
+  const [quoteIdx, setQuoteIdx] = useState(() => Math.floor(Date.now() / 86_400_000) % REFLECTIONS.length);
+  const reflection = REFLECTIONS[quoteIdx];
+  const nextReflection = () => setQuoteIdx((i) => (i + 1) % REFLECTIONS.length);
 
   const navItems: NavItem[] = [
     { href: '/', label: t.navToday, short: 'Today', icon: Sun, desc: 'Countdown, verse & check-in', group: 'worship' },
@@ -201,8 +262,8 @@ export function Shell({ children }: { children: ReactNode }) {
         onClick={() => trackEvent('nav_link_clicked', { surface: opts.surface, route: n.href })}
         title={opts.compact ? n.label : undefined}
         className={cn(
-          'relative flex items-center rounded-xl text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring',
-          opts.compact ? 'justify-center px-2 py-2.5' : 'gap-3 px-3 py-2.5',
+          'relative flex items-center rounded-xl text-[15px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring',
+          opts.compact ? 'justify-center px-2 py-2.5' : 'gap-3 px-3.5 py-2.5',
           active ? 'text-sidebar-primary' : 'text-sidebar-foreground/75 hover:text-sidebar-foreground hover:bg-white/5',
         )}
       >
@@ -214,7 +275,7 @@ export function Shell({ children }: { children: ReactNode }) {
             aria-hidden
           />
         )}
-        <n.icon className={cn('relative z-10 h-[18px] w-[18px] shrink-0 transition-transform', active && 'scale-110')} strokeWidth={active ? 2.3 : 1.85} />
+        <n.icon className={cn('relative z-10 h-5 w-5 shrink-0 transition-transform', active && 'scale-110')} strokeWidth={active ? 2.3 : 1.85} />
         {!opts.compact && (
           <span className="relative z-10 truncate font-medium">{n.label}</span>
         )}
@@ -240,8 +301,8 @@ export function Shell({ children }: { children: ReactNode }) {
       {/* ---------------- Desktop glass sidebar ---------------- */}
       <aside
         className={cn(
-          'glass-dark hidden md:flex sticky top-3 ms-3 h-[calc(100dvh-1.5rem)] shrink-0 flex-col rounded-3xl text-sidebar-foreground transition-[width] duration-300 ease-out',
-          sidebarCollapsed ? 'w-[84px] p-2.5' : 'w-[268px] p-4',
+          'glass-dark hidden md:flex sticky top-3 ms-3 h-[calc(100dvh-1.5rem)] min-h-0 shrink-0 flex-col overflow-y-auto rounded-3xl text-sidebar-foreground transition-[width] duration-300 ease-out',
+          sidebarCollapsed ? 'w-[88px] p-2.5' : 'w-[296px] p-4',
         )}
         data-testid="desktop-sidebar"
       >
@@ -259,21 +320,30 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
         </div>
 
-        <nav className="mt-7 flex flex-1 flex-col gap-1 overflow-y-auto pb-2" aria-label="Main navigation">
+        {!sidebarCollapsed && (
+          <div
+            data-testid="sidebar-live-clock"
+            className="mt-4 rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5"
+          >
+            <LiveClock lang={lang} />
+          </div>
+        )}
+
+        <nav className="mt-4 flex flex-col gap-1 pb-2" aria-label="Main navigation">
           {!sidebarCollapsed && (
-            <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-sidebar-foreground/45">Worship</div>
+            <div className="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-sidebar-foreground/45">Worship</div>
           )}
           {navItems.filter((n) => n.group === 'worship').map((n) => navLink(n, { compact: sidebarCollapsed, surface: 'desktop' }))}
           {!sidebarCollapsed && (
-            <div className="px-3 pb-1 mt-4 text-[10px] font-semibold uppercase tracking-[0.22em] text-sidebar-foreground/45">Community</div>
+            <div className="px-3.5 pb-1 mt-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-sidebar-foreground/45">Community</div>
           )}
           {sidebarCollapsed && <div className="mx-2 my-2 h-px bg-white/10" aria-hidden />}
           {navItems.filter((n) => n.group === 'community').map((n) => navLink(n, { compact: sidebarCollapsed, surface: 'desktop' }))}
         </nav>
 
-        <div className={cn('border-t border-white/10 pt-3', sidebarCollapsed ? 'space-y-1.5' : 'space-y-1')}>
+        <div className={cn('border-t border-white/10 pt-2.5', sidebarCollapsed ? 'space-y-1.5' : 'space-y-2')}>
           {!sidebarCollapsed && (
-            <label className="flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs text-sidebar-foreground/85">
+            <label className="flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-[13px] text-sidebar-foreground/85 transition hover:bg-white/5">
               <Globe className="h-4 w-4 shrink-0 text-sidebar-primary" />
               <select
                 aria-label="Choose language"
@@ -284,7 +354,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   trackEvent('language_changed', { language: next });
                 }}
                 data-testid="select-language-desktop"
-                className="w-full cursor-pointer bg-transparent text-xs outline-none"
+                className="w-full cursor-pointer bg-transparent text-[13px] outline-none"
               >
                 {LANGUAGES.map((l) => (
                   <option key={l.code} value={l.code} className="bg-sidebar text-sidebar-foreground">
@@ -294,46 +364,33 @@ export function Shell({ children }: { children: ReactNode }) {
               </select>
             </label>
           )}
-          <button
-            type="button"
-            onClick={() => openSign('desktop_sidebar')}
-            data-testid="button-open-sign-desktop"
-            title={sidebarCollapsed ? t.signLanguage : undefined}
-            className={cn(
-              'flex items-center rounded-xl text-xs text-sidebar-foreground/85 transition hover:bg-white/8',
-              sidebarCollapsed ? 'mx-auto h-10 w-10 justify-center' : 'w-full gap-2.5 px-3 py-2',
-            )}
-          >
-            <Hand className="h-4 w-4 text-sidebar-primary" />
-            {!sidebarCollapsed && <span>{t.signLanguage}</span>}
-          </button>
-          <button
-            type="button"
-            onClick={() => openA11y('desktop_sidebar')}
-            data-testid="button-open-a11y-desktop"
-            title={sidebarCollapsed ? t.a11yCenter : undefined}
-            className={cn(
-              'flex items-center rounded-xl text-xs text-sidebar-foreground/85 transition hover:bg-white/8',
-              sidebarCollapsed ? 'mx-auto h-10 w-10 justify-center' : 'w-full gap-2.5 px-3 py-2',
-            )}
-          >
-            <Accessibility className="h-4 w-4 text-sidebar-primary" />
-            {!sidebarCollapsed && <span>{t.a11yCenter}</span>}
-          </button>
-          <button
-            type="button"
-            onClick={readCurrentPage}
-            aria-keyshortcuts="Alt+R"
-            title="Read this page aloud (Alt+R)"
-            data-testid="button-read-aloud-desktop"
-            className={cn(
-              'flex items-center rounded-xl text-xs text-sidebar-foreground/85 transition hover:bg-white/8',
-              sidebarCollapsed ? 'mx-auto h-10 w-10 justify-center' : 'w-full gap-2.5 px-3 py-2',
-            )}
-          >
-            {speaking ? <VolumeX className="h-4 w-4 text-sidebar-primary" /> : <Volume2 className="h-4 w-4 text-sidebar-primary" />}
-            {!sidebarCollapsed && <span>{speaking ? t.stopReading : t.readAloud}</span>}
-          </button>
+          <div className={cn('flex gap-1', sidebarCollapsed && 'flex-col')}>
+            <SideUtility
+              icon={Hand}
+              label="Sign"
+              title={t.signLanguage}
+              testId="button-open-sign-desktop"
+              compact={sidebarCollapsed}
+              onClick={() => openSign('desktop_sidebar')}
+            />
+            <SideUtility
+              icon={Accessibility}
+              label="Access"
+              title={t.a11yCenter}
+              testId="button-open-a11y-desktop"
+              compact={sidebarCollapsed}
+              onClick={() => openA11y('desktop_sidebar')}
+            />
+            <SideUtility
+              icon={speaking ? VolumeX : Volume2}
+              label={speaking ? 'Stop' : 'Read'}
+              title={speaking ? t.stopReading : `${t.readAloud} (Alt+R)`}
+              testId="button-read-aloud-desktop"
+              compact={sidebarCollapsed}
+              active={speaking}
+              onClick={readCurrentPage}
+            />
+          </div>
         </div>
 
         <div className={cn('mt-auto', sidebarCollapsed ? 'space-y-2' : 'space-y-3')}>
@@ -346,7 +403,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 onClick={() => void logout()}
                 disabled={isSigningOut}
                 data-testid="button-signout-desktop"
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-sidebar-foreground/90 transition hover:bg-white/10 disabled:opacity-50"
+                className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-sidebar-foreground/90 transition hover:bg-white/10 disabled:opacity-50"
               >
                 <LogOut className="h-3.5 w-3.5 text-sidebar-primary" />
                 <span>{isSigningOut ? 'Signing out...' : 'Sign out'}</span>
@@ -366,8 +423,39 @@ export function Shell({ children }: { children: ReactNode }) {
             </button>
           )}
           {!sidebarCollapsed && (
-            <div className="arch border border-white/10 p-4 pt-6 text-center text-xs leading-relaxed opacity-70">
-              Every fast you keep is seen. Every one you can&apos;t is forgiven its season.
+            <div
+              data-testid="sidebar-reflection"
+              className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.045] p-3.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-primary/85">
+                  <BookOpen className="h-3 w-3" /> Reflection
+                </span>
+                <button
+                  type="button"
+                  onClick={nextReflection}
+                  data-testid="button-next-reflection"
+                  aria-label="Show another reflection"
+                  title="Show another reflection"
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-sidebar-foreground/55 transition hover:bg-white/10 hover:text-sidebar-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring"
+                >
+                  <RefreshCw className="h-3 w-3" />
+                </button>
+              </div>
+              {reflection.arabic && (
+                <p
+                  key={`ar-${quoteIdx}`}
+                  dir="rtl"
+                  lang="ar"
+                  className="rise mt-2 font-display text-[17px] leading-relaxed text-sidebar-foreground/95"
+                >
+                  {reflection.arabic}
+                </p>
+              )}
+              <p key={`en-${quoteIdx}`} className="rise mt-1.5 line-clamp-3 text-[13px] leading-relaxed text-sidebar-foreground/85">
+                &ldquo;{reflection.text}&rdquo;
+              </p>
+              <p className="mt-2 text-[10px] uppercase tracking-[0.14em] text-sidebar-primary/75">{reflection.source}</p>
             </div>
           )}
         </div>
@@ -637,7 +725,11 @@ export function Shell({ children }: { children: ReactNode }) {
                 </button>
               </div>
 
-              <label className="mt-5 flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 focus-within:border-sidebar-primary/60">
+              <div className="mt-4 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+                <LiveClock lang={lang} variant="inline" />
+              </div>
+
+              <label className="mt-3 flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 focus-within:border-sidebar-primary/60">
                 <Search className="h-4 w-4 shrink-0 text-sidebar-primary" aria-hidden />
                 <input
                   value={search}
@@ -651,28 +743,40 @@ export function Shell({ children }: { children: ReactNode }) {
                 />
               </label>
 
-              <nav className="mt-5 flex flex-col gap-1" aria-label="All sections">
-                {(search.trim() ? searchResults : navItems).map((n) => {
+              <nav className="mt-4 flex flex-col gap-1" aria-label="All sections">
+                {(search.trim() ? searchResults : navItems).map((n, i, arr) => {
                   const active = isActive(n.href);
+                  const showHeading = !search.trim() && n.group !== arr[i - 1]?.group;
                   return (
-                    <Link
-                      key={n.href}
-                      href={n.href}
-                      onClick={closeMobileMenu}
-                      aria-current={active ? 'page' : undefined}
-                      data-testid={`drawer-nav-${n.href === '/' ? 'today' : n.href.slice(1)}`}
-                      className={cn(
-                        'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition',
-                        active ? 'bg-white/10 text-sidebar-primary ring-1 ring-inset ring-white/10' : 'text-sidebar-foreground/80 hover:bg-white/5',
+                    <Fragment key={n.href}>
+                      {showHeading && (
+                        <div
+                          className={cn(
+                            'px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.2em] opacity-45',
+                            i === 0 && 'pt-0',
+                          )}
+                        >
+                          {n.group === 'worship' ? 'Worship' : 'Community'}
+                        </div>
                       )}
-                    >
-                      <n.icon className="h-[18px] w-[18px] shrink-0" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-medium">{n.label}</span>
-                        <span className="block truncate text-[11px] opacity-55">{n.desc}</span>
-                      </span>
-                      {active && <Check className="h-4 w-4" />}
-                    </Link>
+                      <Link
+                        href={n.href}
+                        onClick={closeMobileMenu}
+                        aria-current={active ? 'page' : undefined}
+                        data-testid={`drawer-nav-${n.href === '/' ? 'today' : n.href.slice(1)}`}
+                        className={cn(
+                          'flex items-center gap-3 rounded-xl px-3 py-3 text-[15px] transition',
+                          active ? 'bg-white/10 text-sidebar-primary ring-1 ring-inset ring-white/10' : 'text-sidebar-foreground/80 hover:bg-white/5',
+                        )}
+                      >
+                        <n.icon className="h-5 w-5 shrink-0" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-medium">{n.label}</span>
+                          <span className="block truncate text-[11px] opacity-55">{n.desc}</span>
+                        </span>
+                        {active && <Check className="h-4 w-4" />}
+                      </Link>
+                    </Fragment>
                   );
                 })}
                 {search.trim() && !searchResults.length && (
@@ -680,9 +784,44 @@ export function Shell({ children }: { children: ReactNode }) {
                 )}
               </nav>
 
-              <div className="mt-6 border-t border-white/10 pt-4">
-                <div className="px-1 pb-2 text-[10px] font-semibold uppercase tracking-[0.22em] opacity-45">Comfort &amp; access</div>
-                <label className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-xs">
+              <div
+                data-testid="drawer-reflection"
+                className="mt-5 rounded-2xl border border-white/10 bg-white/[0.045] p-3.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-primary/85">
+                    <BookOpen className="h-3 w-3" /> Reflection
+                  </span>
+                  <button
+                    type="button"
+                    onClick={nextReflection}
+                    data-testid="button-next-reflection-mobile"
+                    aria-label="Show another reflection"
+                    title="Show another reflection"
+                    className="flex h-7 w-7 items-center justify-center rounded-full text-sidebar-foreground/60 transition hover:bg-white/10 hover:text-sidebar-foreground"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                  </button>
+                </div>
+                {reflection.arabic && (
+                  <p
+                    key={`m-ar-${quoteIdx}`}
+                    dir="rtl"
+                    lang="ar"
+                    className="rise mt-2 font-display text-[17px] leading-relaxed text-sidebar-foreground/95"
+                  >
+                    {reflection.arabic}
+                  </p>
+                )}
+                <p key={`m-en-${quoteIdx}`} className="rise mt-1.5 text-[13px] leading-relaxed text-sidebar-foreground/85">
+                  &ldquo;{reflection.text}&rdquo;
+                </p>
+                <p className="mt-2 text-[10px] uppercase tracking-[0.14em] text-sidebar-primary/75">{reflection.source}</p>
+              </div>
+
+              <div className="mt-5 border-t border-white/10 pt-4">
+                <div className="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.2em] opacity-45">Comfort &amp; access</div>
+                <label className="flex items-center gap-2 rounded-xl px-2 py-2 text-[13px]">
                   <Globe className="h-4 w-4 shrink-0 text-sidebar-primary" />
                   <select
                     aria-label="Choose language"
@@ -693,7 +832,7 @@ export function Shell({ children }: { children: ReactNode }) {
                       trackEvent('language_changed', { language: next });
                     }}
                     data-testid="select-language-mobile"
-                    className="w-full cursor-pointer bg-transparent text-xs outline-none"
+                    className="w-full cursor-pointer bg-transparent text-[13px] outline-none"
                   >
                     {LANGUAGES.map((l) => (
                       <option key={l.code} value={l.code} className="bg-sidebar text-sidebar-foreground">
@@ -706,7 +845,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   type="button"
                   onClick={() => openSign('mobile_drawer')}
                   data-testid="button-open-sign-mobile"
-                  className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-xs text-sidebar-foreground/85 transition hover:bg-white/8"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2.5 text-[13px] text-sidebar-foreground/85 transition hover:bg-white/8"
                 >
                   <Hand className="h-4 w-4 text-sidebar-primary" /> <span>{t.signLanguage}</span>
                 </button>
@@ -714,7 +853,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   type="button"
                   onClick={() => openA11y('mobile_drawer')}
                   data-testid="button-open-a11y-mobile"
-                  className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-xs text-sidebar-foreground/85 transition hover:bg-white/8"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2.5 text-[13px] text-sidebar-foreground/85 transition hover:bg-white/8"
                 >
                   <Accessibility className="h-4 w-4 text-sidebar-primary" /> <span>{t.a11yCenter}</span>
                 </button>
@@ -1036,6 +1175,94 @@ export function Shell({ children }: { children: ReactNode }) {
 
       {/* Islamic Sign Language Companion Modal */}
       <SignLanguageModal open={signOpen} onClose={() => setSignOpen(false)} />
+    </div>
+  );
+}
+
+function SideUtility({
+  icon: Icon,
+  label,
+  title,
+  testId,
+  onClick,
+  compact,
+  active,
+}: {
+  icon: typeof Hand;
+  label: string;
+  title: string;
+  testId: string;
+  onClick: () => void;
+  compact: boolean;
+  active?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      data-testid={testId}
+      aria-label={title}
+      title={title}
+      aria-pressed={active}
+      className={cn(
+        'flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[9.5px] leading-none text-sidebar-foreground/75 transition hover:bg-white/10 hover:text-sidebar-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring',
+        compact ? 'h-9 w-full' : 'px-1 py-2',
+        active && 'bg-white/10 text-sidebar-primary',
+      )}
+    >
+      <Icon className="h-[18px] w-[18px] text-sidebar-primary" />
+      {!compact && <span className="w-full truncate text-center">{label}</span>}
+    </button>
+  );
+}
+
+function LiveClock({ lang, variant = 'card' }: { lang: LangCode; variant?: 'card' | 'inline' }) {
+  const now = useNow();
+  const locale = LOCALES[lang] ?? 'en-GB';
+  const time = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const date = now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+  let hijri: string;
+  try {
+    hijri = new Intl.DateTimeFormat(`${locale}-u-ca-islamic-umalqura`, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(now);
+  } catch {
+    hijri = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(now);
+  }
+
+  if (variant === 'inline') {
+    return (
+      <div className="flex items-center gap-2 text-[11px]" aria-live="off">
+        <Clock className="h-3.5 w-3.5 shrink-0 text-sidebar-primary" />
+        <span className="font-medium tabular-nums text-sidebar-foreground">{time}</span>
+        <span className="opacity-40" aria-hidden>·</span>
+        <span className="min-w-0 truncate opacity-70">{date}</span>
+      </div>
+    );
+  }
+
+  return (
+    <div aria-live="off">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="font-display text-[22px] leading-none tabular-nums tracking-tight">{time}</span>
+        <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.14em] opacity-55">
+          <span className="relative flex h-1.5 w-1.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sidebar-primary/70" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-sidebar-primary" />
+          </span>
+          Live
+        </span>
+      </div>
+      <div className="mt-1 truncate text-[11px] opacity-70">{date}</div>
+      <div className="mt-0.5 truncate text-[11px] text-sidebar-primary/90" title="Hijri calendar date">
+        {hijri}
+      </div>
     </div>
   );
 }
