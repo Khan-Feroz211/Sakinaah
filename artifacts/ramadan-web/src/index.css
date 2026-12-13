@@ -445,6 +445,89 @@ body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index
 @keyframes pop { 0%{transform:scale(.6);opacity:0} 70%{transform:scale(1.12)} 100%{transform:scale(1);opacity:1} }
 .pop { animation: pop .35s ease-out both; }
 
+/* ------------------------------------------------------------------
+ * Instagram-style frosted glass chrome
+ * Floating nav bars, sidebars and popovers share one visual language:
+ * a translucent tint, a live backdrop blur, a hairline highlight on top
+ * and a soft ambient shadow underneath.
+ * ---------------------------------------------------------------- */
+.ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42rem 34rem at 6% -8%, hsl(var(--accent) / 0.24), transparent 62%),
+    radial-gradient(36rem 30rem at 96% 4%, hsl(var(--primary) / 0.2), transparent 64%),
+    radial-gradient(44rem 40rem at 72% 104%, hsl(var(--secondary) / 0.24), transparent 62%);
+}
+.dark .ambient-backdrop,
+html[data-prayer-phase='isha'] .ambient-backdrop {
+  opacity: 0.85;
+}
+html.a11y-high-contrast .ambient-backdrop {
+  display: none;
+}
+
+.glass-dark {
+  background: linear-gradient(175deg, hsl(var(--sidebar) / 0.82), hsl(var(--sidebar) / 0.62));
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  backdrop-filter: blur(26px) saturate(165%);
+  border: 1px solid rgb(255 255 255 / 0.13);
+  box-shadow:
+    0 22px 55px -26px rgb(10 12 32 / 0.62),
+    inset 0 1px 0 rgb(255 255 255 / 0.14);
+}
+
+.glass-panel {
+  background: linear-gradient(180deg, hsl(var(--card) / 0.82), hsl(var(--card) / 0.64));
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid hsl(var(--card-border) / 0.7);
+  box-shadow:
+    0 18px 44px -30px rgb(17 19 39 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+.dark .glass-panel,
+html[data-prayer-phase='isha'] .glass-panel {
+  box-shadow:
+    0 18px 44px -30px rgb(0 0 0 / 0.75),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+/* Browsers without backdrop-filter get an opaque but still soft surface. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-dark { background: hsl(var(--sidebar)); }
+  .glass-panel { background: hsl(var(--card)); }
+}
+
+/* High-contrast mode keeps glass surfaces solid for maximum legibility. */
+html.a11y-high-contrast .glass-dark {
+  background: hsl(var(--sidebar));
+  border-color: hsl(var(--sidebar-border));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.a11y-high-contrast .glass-panel {
+  background: hsl(var(--card));
+  border-color: hsl(var(--card-border));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Smooth, unobtrusive desktop scrollbars. */
+@media (min-width: 768px) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.28);
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.45); background-clip: content-box; }
+}
+
 /* Universal Accessibility Modes */
 html.a11y-large-text { font-size: 114%; }
 html.a11y-xl-text { font-size: 128%; }

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -20,6 +20,13 @@ import {
   X,
   Globe,
   LogOut,
+  Menu,
+  Search,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ChevronDown,
+  UserRound,
+  Check,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAccessibility, type ColorVisionMode, type FontScale, type SpeechPace } from '@/lib/accessibility';
@@ -28,6 +35,8 @@ import { trackEvent } from '@/lib/analytics';
 import { SignLanguageModal } from '@/components/sign-language-modal';
 
 import { useAuth } from '@/lib/auth';
+
+const SIDEBAR_KEY = 'sakinah-sidebar-collapsed';
 
 export function Crescent({ className }: { className?: string }) {
   return (
@@ -38,31 +47,86 @@ export function Crescent({ className }: { className?: string }) {
   );
 }
 
+type NavItem = {
+  href: string;
+  label: string;
+  short: string;
+  icon: typeof Sun;
+  desc: string;
+  group: 'worship' | 'community';
+};
+
 export function Shell({ children }: { children: ReactNode }) {
-  const [loc] = useLocation();
+  const [loc, setLoc] = useLocation();
   const [a11yOpen, setA11yOpen] = useState(false);
   const [signOpen, setSignOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const { settings, updateSetting, resetSettings, speaking, speak, stopSpeaking } = useAccessibility();
   const { lang, setLang, t } = useI18n();
   const { user, logout, isSigningOut } = useAuth();
 
-  const sidebarItems = [
-    { href: '/', label: t.navToday, icon: Sun },
-    { href: '/prayers', label: t.navPrayers, icon: Clock },
-    { href: '/masjids', label: t.navMasjids, icon: MapPin },
-    { href: '/library', label: t.navLibrary, icon: BookOpen },
-    { href: '/ramadan', label: t.navRamadan, icon: CalendarDays },
-    { href: '/portal', label: t.navPortal, icon: Building2 },
-    { href: '/settings', label: t.navSettings, icon: Settings2 },
+  const navItems: NavItem[] = [
+    { href: '/', label: t.navToday, short: 'Today', icon: Sun, desc: 'Countdown, verse & check-in', group: 'worship' },
+    { href: '/prayers', label: t.navPrayers, short: 'Prayers', icon: Clock, desc: 'Times, Qibla & Adhan alarms', group: 'worship' },
+    { href: '/masjids', label: t.navMasjids, short: 'Masjids', icon: MapPin, desc: 'Nearby masjids & iftar places', group: 'worship' },
+    { href: '/library', label: t.navLibrary, short: 'Quran', icon: BookOpen, desc: 'Quran, hadith & videos', group: 'worship' },
+    { href: '/ramadan', label: t.navRamadan, short: 'Ramadan', icon: CalendarDays, desc: 'Calendar, suhoor & iftar', group: 'worship' },
+    { href: '/portal', label: t.navPortal, short: 'Portal', icon: Building2, desc: 'Committee & masjid partner tools', group: 'community' },
+    { href: '/settings', label: t.navSettings, short: 'Settings', icon: Settings2, desc: 'Preferences, travel & account', group: 'community' },
   ];
 
-  const mobileItems = [
-    { href: '/', label: t.navToday, short: 'Today', icon: Sun },
-    { href: '/prayers', label: t.navPrayers, short: 'Prayers', icon: Clock },
-    { href: '/masjids', label: t.navMasjids, short: 'Masjids', icon: MapPin },
-    { href: '/library', label: t.navLibrary, short: 'Quran', icon: BookOpen },
-    { href: '/ramadan', label: t.navRamadan, short: 'Ramadan', icon: CalendarDays },
-  ];
+  const mobileItems = navItems.filter((n) => ['/', '/prayers', '/masjids', '/library', '/ramadan'].includes(n.href));
+
+  const isActive = (href: string) => (href === '/' ? loc === '/' : loc === href || loc.startsWith(`${href}/`));
+  const current = navItems.find((n) => isActive(n.href)) ?? navItems[0];
+
+  const searchResults = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return [] as NavItem[];
+    return navItems.filter((n) =>
+      [n.label, n.short, n.desc, n.href].some((value) => value.toLowerCase().includes(q)),
+    );
+  }, [search, navItems]);
+
+  const toggleSidebar = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_KEY, next ? '1' : '0');
+      } catch {
+        // Ignore storage failures in private mode.
+      }
+      trackEvent('sidebar_toggled', { collapsed: next });
+      return next;
+    });
+  };
+
+  const goTo = (href: string) => {
+    setLoc(href);
+    setSearch('');
+    setSearchFocused(false);
+    setMobileMenuOpen(false);
+    setProfileOpen(false);
+    searchInputRef.current?.blur();
+  };
+
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false);
+    setSearch('');
+  };
 
   const readCurrentPage = () => {
     if (speaking) {
@@ -80,6 +144,18 @@ export function Shell({ children }: { children: ReactNode }) {
     }
   };
 
+  const openA11y = (surface: string) => {
+    trackEvent('accessibility_center_opened', { surface });
+    closeMobileMenu();
+    setA11yOpen(true);
+  };
+
+  const openSign = (surface: string) => {
+    trackEvent('sign_language_guide_opened', { surface });
+    closeMobileMenu();
+    setSignOpen(true);
+  };
+
   // Alt+R reads the current page aloud for blind and low-vision users.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -87,13 +163,72 @@ export function Shell({ children }: { children: ReactNode }) {
         event.preventDefault();
         readCurrentPage();
       }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setSearchFocused(true);
+        searchInputRef.current?.focus();
+      }
+      if (event.key === 'Escape') {
+        setProfileOpen(false);
+        setSearchFocused(false);
+        setSearch('');
+        setMobileMenuOpen(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 
+  // Close the profile and search popovers on an outside click.
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (profileRef.current && !profileRef.current.contains(target)) setProfileOpen(false);
+      if (searchRef.current && !searchRef.current.contains(target)) setSearchFocused(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, []);
+
+  const navLink = (n: NavItem, opts: { compact: boolean; surface: string }) => {
+    const active = isActive(n.href);
+    return (
+      <Link
+        key={n.href}
+        href={n.href}
+        aria-current={active ? 'page' : undefined}
+        data-testid={`link-nav-${n.href === '/' ? 'today' : n.href.slice(1)}`}
+        onClick={() => trackEvent('nav_link_clicked', { surface: opts.surface, route: n.href })}
+        title={opts.compact ? n.label : undefined}
+        className={cn(
+          'relative flex items-center rounded-xl text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring',
+          opts.compact ? 'justify-center px-2 py-2.5' : 'gap-3 px-3 py-2.5',
+          active ? 'text-sidebar-primary' : 'text-sidebar-foreground/75 hover:text-sidebar-foreground hover:bg-white/5',
+        )}
+      >
+        {active && (
+          <motion.span
+            layoutId={`sidebar-active-${opts.surface}`}
+            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+            className="absolute inset-0 rounded-xl bg-white/10 ring-1 ring-inset ring-white/10"
+            aria-hidden
+          />
+        )}
+        <n.icon className={cn('relative z-10 h-[18px] w-[18px] shrink-0 transition-transform', active && 'scale-110')} strokeWidth={active ? 2.3 : 1.85} />
+        {!opts.compact && (
+          <span className="relative z-10 truncate font-medium">{n.label}</span>
+        )}
+        {!opts.compact && active && (
+          <span className="relative z-10 ms-auto h-1.5 w-1.5 rounded-full bg-sidebar-primary shadow-[0_0_8px_rgba(232,148,74,0.8)]" aria-hidden />
+        )}
+      </Link>
+    );
+  };
+
   return (
-    <div className="min-h-[100dvh] md:flex">
+    <div className="relative min-h-[100dvh] md:flex">
+      <div className="ambient-backdrop" aria-hidden />
+
       {/* Skip link for screen-reader & keyboard users */}
       <a
         href="#main-content"
@@ -102,96 +237,88 @@ export function Shell({ children }: { children: ReactNode }) {
         Skip to main content
       </a>
 
-      {/* Desktop Sidebar */}
-      <aside className="hidden md:flex w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground sticky top-0 h-[100dvh] p-6">
-        <Link href="/" className="flex items-center gap-3 mb-10 group" data-testid="link-home-logo">
-          <motion.div whileHover={{ rotate: -12, scale: 1.06 }} transition={{ type: 'spring', stiffness: 350, damping: 20 }}>
-            <Crescent className="h-8 w-8 text-sidebar-primary" />
-          </motion.div>
-          <div>
-            <div className="font-display text-2xl leading-none">Sakinah</div>
-            <div className="text-[10px] uppercase tracking-[0.25em] opacity-60 mt-1">{t.brandSub}</div>
-          </div>
-        </Link>
+      {/* ---------------- Desktop glass sidebar ---------------- */}
+      <aside
+        className={cn(
+          'glass-dark hidden md:flex sticky top-3 ms-3 h-[calc(100dvh-1.5rem)] shrink-0 flex-col rounded-3xl text-sidebar-foreground transition-[width] duration-300 ease-out',
+          sidebarCollapsed ? 'w-[84px] p-2.5' : 'w-[268px] p-4',
+        )}
+        data-testid="desktop-sidebar"
+      >
+        <div className={cn('flex items-center', sidebarCollapsed ? 'justify-center' : 'justify-between')}>
+          <Link href="/" className={cn('group flex items-center gap-3 rounded-xl', sidebarCollapsed && 'justify-center')} data-testid="link-home-logo">
+            <motion.div whileHover={{ rotate: -12, scale: 1.06 }} transition={{ type: 'spring', stiffness: 350, damping: 20 }}>
+              <Crescent className="h-8 w-8 text-sidebar-primary" />
+            </motion.div>
+            {!sidebarCollapsed && (
+              <div>
+                <div className="font-display text-2xl leading-none">Sakinah</div>
+                <div className="mt-1 text-[10px] uppercase tracking-[0.25em] opacity-60">{t.brandSub}</div>
+              </div>
+            )}
+          </Link>
+        </div>
 
-        <nav className="flex flex-col gap-1 relative" aria-label="Main navigation">
-          {sidebarItems.map((n) => {
-            const active = loc === n.href;
-            return (
-              <Link
-                key={n.href}
-                href={n.href}
-                aria-current={active ? 'page' : undefined}
-                data-testid={`link-nav-${n.href === '/' ? 'today' : n.href.slice(1)}`}
-                className={cn(
-                  'relative group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-colors',
-                  active ? 'text-sidebar-primary font-medium' : 'opacity-70 hover:opacity-100',
-                )}
-              >
-                <motion.span
-                  className="relative z-10 flex items-center gap-3 w-full"
-                  whileTap={{ scale: 0.96 }}
-                >
-                  <n.icon className={cn('h-4 w-4 transition-transform', active && 'scale-110')} />
-                  <span>{n.label}</span>
-                  {active && (
-                    <motion.span
-                      layoutId="sidebar-active-dot"
-                      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                      className="ms-auto h-1.5 w-1.5 rounded-full bg-sidebar-primary"
-                    />
-                  )}
-                </motion.span>
-              </Link>
-            );
-          })}
+        <nav className="mt-7 flex flex-1 flex-col gap-1 overflow-y-auto pb-2" aria-label="Main navigation">
+          {!sidebarCollapsed && (
+            <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-sidebar-foreground/45">Worship</div>
+          )}
+          {navItems.filter((n) => n.group === 'worship').map((n) => navLink(n, { compact: sidebarCollapsed, surface: 'desktop' }))}
+          {!sidebarCollapsed && (
+            <div className="px-3 pb-1 mt-4 text-[10px] font-semibold uppercase tracking-[0.22em] text-sidebar-foreground/45">Community</div>
+          )}
+          {sidebarCollapsed && <div className="mx-2 my-2 h-px bg-white/10" aria-hidden />}
+          {navItems.filter((n) => n.group === 'community').map((n) => navLink(n, { compact: sidebarCollapsed, surface: 'desktop' }))}
         </nav>
 
-        {/* Language, Sign Language & Universal Accessibility Controls */}
-        <div className="mt-5 flex flex-col gap-1.5 border-t border-sidebar-border/60 pt-4">
-          <label className="flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs text-sidebar-foreground/85">
-            <Globe className="h-4 w-4 text-sidebar-primary shrink-0" />
-            <select
-              aria-label="Choose language"
-              value={lang}
-              onChange={(e) => {
-                const next = e.target.value as LangCode;
-                setLang(next);
-                trackEvent('language_changed', { language: next });
-              }}
-              data-testid="select-language-desktop"
-              className="w-full bg-transparent text-xs outline-none cursor-pointer"
-            >
-              {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code} className="bg-sidebar text-sidebar-foreground">
-                  {l.native} ({l.label})
-                </option>
-              ))}
-            </select>
-          </label>
+        <div className={cn('border-t border-white/10 pt-3', sidebarCollapsed ? 'space-y-1.5' : 'space-y-1')}>
+          {!sidebarCollapsed && (
+            <label className="flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs text-sidebar-foreground/85">
+              <Globe className="h-4 w-4 shrink-0 text-sidebar-primary" />
+              <select
+                aria-label="Choose language"
+                value={lang}
+                onChange={(e) => {
+                  const next = e.target.value as LangCode;
+                  setLang(next);
+                  trackEvent('language_changed', { language: next });
+                }}
+                data-testid="select-language-desktop"
+                className="w-full cursor-pointer bg-transparent text-xs outline-none"
+              >
+                {LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code} className="bg-sidebar text-sidebar-foreground">
+                    {l.native} ({l.label})
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <button
             type="button"
-            onClick={() => {
-              trackEvent('sign_language_guide_opened', { surface: 'desktop_sidebar' });
-              setSignOpen(true);
-            }}
+            onClick={() => openSign('desktop_sidebar')}
             data-testid="button-open-sign-desktop"
-            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-sidebar-foreground/85 hover:bg-white/5 transition"
+            title={sidebarCollapsed ? t.signLanguage : undefined}
+            className={cn(
+              'flex items-center rounded-xl text-xs text-sidebar-foreground/85 transition hover:bg-white/8',
+              sidebarCollapsed ? 'mx-auto h-10 w-10 justify-center' : 'w-full gap-2.5 px-3 py-2',
+            )}
           >
             <Hand className="h-4 w-4 text-sidebar-primary" />
-            <span>{t.signLanguage}</span>
+            {!sidebarCollapsed && <span>{t.signLanguage}</span>}
           </button>
           <button
             type="button"
-            onClick={() => {
-              trackEvent('accessibility_center_opened', { surface: 'desktop_sidebar' });
-              setA11yOpen(true);
-            }}
+            onClick={() => openA11y('desktop_sidebar')}
             data-testid="button-open-a11y-desktop"
-            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-sidebar-foreground/85 hover:bg-white/5 transition"
+            title={sidebarCollapsed ? t.a11yCenter : undefined}
+            className={cn(
+              'flex items-center rounded-xl text-xs text-sidebar-foreground/85 transition hover:bg-white/8',
+              sidebarCollapsed ? 'mx-auto h-10 w-10 justify-center' : 'w-full gap-2.5 px-3 py-2',
+            )}
           >
             <Accessibility className="h-4 w-4 text-sidebar-primary" />
-            <span>{t.a11yCenter}</span>
+            {!sidebarCollapsed && <span>{t.a11yCenter}</span>}
           </button>
           <button
             type="button"
@@ -199,153 +326,431 @@ export function Shell({ children }: { children: ReactNode }) {
             aria-keyshortcuts="Alt+R"
             title="Read this page aloud (Alt+R)"
             data-testid="button-read-aloud-desktop"
-            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-sidebar-foreground/85 hover:bg-white/5 transition"
-          >
-            {speaking ? (
-              <VolumeX className="h-4 w-4 text-sidebar-primary" />
-            ) : (
-              <Volume2 className="h-4 w-4 text-sidebar-primary" />
+            className={cn(
+              'flex items-center rounded-xl text-xs text-sidebar-foreground/85 transition hover:bg-white/8',
+              sidebarCollapsed ? 'mx-auto h-10 w-10 justify-center' : 'w-full gap-2.5 px-3 py-2',
             )}
-            <span>{speaking ? t.stopReading : t.readAloud}</span>
+          >
+            {speaking ? <VolumeX className="h-4 w-4 text-sidebar-primary" /> : <Volume2 className="h-4 w-4 text-sidebar-primary" />}
+            {!sidebarCollapsed && <span>{speaking ? t.stopReading : t.readAloud}</span>}
           </button>
         </div>
 
-        <div className="mt-auto space-y-3">
-          {user && (
-            <div className="rounded-2xl border border-sidebar-border/80 bg-white/5 p-3.5" data-testid="sidebar-user-card">
+        <div className={cn('mt-auto', sidebarCollapsed ? 'space-y-2' : 'space-y-3')}>
+          {user && !sidebarCollapsed && (
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5" data-testid="sidebar-user-card">
               <div className="truncate text-sm font-medium text-sidebar-foreground">{user.name}</div>
-              <div className="truncate text-[11px] opacity-65 mt-0.5">{user.email}</div>
+              <div className="mt-0.5 truncate text-[11px] opacity-65">{user.email}</div>
               <button
                 type="button"
                 onClick={() => void logout()}
                 disabled={isSigningOut}
                 data-testid="button-signout-desktop"
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-sidebar-border bg-white/5 px-3 py-1.5 text-xs font-medium text-sidebar-foreground/90 hover:bg-white/10 transition disabled:opacity-50"
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-sidebar-foreground/90 transition hover:bg-white/10 disabled:opacity-50"
               >
                 <LogOut className="h-3.5 w-3.5 text-sidebar-primary" />
                 <span>{isSigningOut ? 'Signing out...' : 'Sign out'}</span>
               </button>
             </div>
           )}
-
-          <div className="arch border border-sidebar-border p-4 pt-6 text-center text-xs opacity-70 leading-relaxed">
-            Every fast you keep is seen. Every one you can&apos;t is forgiven its season.
-          </div>
+          {user && sidebarCollapsed && (
+            <button
+              type="button"
+              onClick={() => void logout()}
+              disabled={isSigningOut}
+              title={`Sign out ${user.name}`}
+              aria-label="Sign out"
+              className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-sidebar-foreground/85 transition hover:bg-white/10 disabled:opacity-50"
+            >
+              <LogOut className="h-4 w-4 text-sidebar-primary" />
+            </button>
+          )}
+          {!sidebarCollapsed && (
+            <div className="arch border border-white/10 p-4 pt-6 text-center text-xs leading-relaxed opacity-70">
+              Every fast you keep is seen. Every one you can&apos;t is forgiven its season.
+            </div>
+          )}
         </div>
       </aside>
 
-      {/* Slim Mobile Top Brand Bar with quick Accessibility, Voice & Settings */}
-      <header className="md:hidden sticky top-0 z-40 bg-sidebar/90 backdrop-blur-md text-sidebar-foreground border-b border-sidebar-border/40">
-        <div className="flex items-center justify-between px-4 py-2.5">
-          <Link href="/" className="flex items-center gap-2">
-            <Crescent className="h-5 w-5 text-sidebar-primary" />
-            <span className="font-display text-lg tracking-tight">Sakinah</span>
-          </Link>
-          <div className="flex items-center gap-1">
-            <select
-              aria-label="Language"
-              value={lang}
-              onChange={(e) => {
-                const next = e.target.value as LangCode;
-                setLang(next);
-                trackEvent('language_changed', { language: next });
-              }}
-              data-testid="select-language-mobile"
-              className="rounded-full bg-white/10 px-2 py-1 text-[11px] font-medium text-sidebar-foreground outline-none"
-            >
-              {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code} className="bg-sidebar text-sidebar-foreground">
-                  {l.native}
-                </option>
-              ))}
-            </select>
+      {/* ---------------- Content column ---------------- */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Desktop glass command bar */}
+        <header className="sticky top-0 z-30 hidden px-4 pt-3 md:block lg:px-8">
+          <div className="glass-panel flex items-center gap-2 rounded-2xl px-2.5 py-2">
             <button
               type="button"
-              onClick={() => {
-                trackEvent('sign_language_guide_opened', { surface: 'mobile_header' });
-                setSignOpen(true);
-              }}
-              aria-label="Open Islamic Sign Language Guide"
-              data-testid="button-open-sign-mobile"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-sidebar-foreground/80 hover:bg-white/10 transition"
+              onClick={toggleSidebar}
+              aria-label={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+              aria-pressed={sidebarCollapsed}
+              title={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+              data-testid="button-toggle-sidebar"
+              className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground"
             >
-              <Hand className="h-4 w-4" />
+              {sidebarCollapsed ? <PanelLeftOpen className="h-[18px] w-[18px]" /> : <PanelLeftClose className="h-[18px] w-[18px]" />}
             </button>
+            <div className="mx-1 h-7 w-px bg-border/80" aria-hidden />
+            <div className="min-w-0">
+              <div className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{t.brandSub}</div>
+              <div className="truncate text-sm font-semibold">{current.label}</div>
+            </div>
+
+            <div ref={searchRef} className="relative ms-auto hidden w-48 md:block lg:w-64 xl:w-80">
+              <label className="flex items-center gap-2 rounded-xl border border-border/70 bg-background/50 px-3 py-1.5 focus-within:border-accent/70 focus-within:ring-2 focus-within:ring-ring/20">
+                <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <input
+                  ref={searchInputRef}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  onFocus={() => setSearchFocused(true)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && searchResults[0]) goTo(searchResults[0].href);
+                  }}
+                  placeholder="Jump to a page…"
+                  aria-label="Search pages"
+                  aria-expanded={searchFocused && Boolean(search)}
+                  className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground/70"
+                />
+                <kbd className="hidden rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground lg:block">Ctrl K</kbd>
+              </label>
+              <AnimatePresence>
+                {searchFocused && search.trim() && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    className="glass-panel absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl p-1.5"
+                    role="listbox"
+                    aria-label="Page results"
+                  >
+                    {searchResults.length ? (
+                      searchResults.map((n) => (
+                        <button
+                          key={n.href}
+                          type="button"
+                          role="option"
+                          aria-selected={false}
+                          onClick={() => goTo(n.href)}
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition hover:bg-muted"
+                        >
+                          <n.icon className="h-4 w-4 text-accent" />
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-medium">{n.short}</span>
+                            <span className="block truncate text-xs text-muted-foreground">{n.desc}</span>
+                          </span>
+                        </button>
+                      ))
+                    ) : (
+                      <p className="px-3 py-2 text-sm text-muted-foreground">No pages match “{search}”.</p>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             <button
               type="button"
               onClick={readCurrentPage}
-              aria-label={speaking ? 'Stop reading page aloud' : 'Read page aloud'}
               aria-keyshortcuts="Alt+R"
-              title={speaking ? 'Stop reading (Alt+R)' : 'Read this page aloud (Alt+R)'}
-              data-testid="button-read-aloud-mobile"
+              title={speaking ? 'Stop reading aloud (Alt+R)' : 'Read this page aloud (Alt+R)'}
+              aria-label={speaking ? 'Stop reading page aloud' : 'Read page aloud'}
               className={cn(
-                'flex h-8 w-8 items-center justify-center rounded-full transition',
-                speaking ? 'bg-sidebar-primary text-sidebar-primary-foreground' : 'text-sidebar-foreground/80 hover:bg-white/10',
+                'flex h-9 w-9 items-center justify-center rounded-xl transition',
+                speaking ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
               )}
             >
               {speaking ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
             </button>
             <button
               type="button"
-              onClick={() => {
-                trackEvent('accessibility_center_opened', { surface: 'mobile_header' });
-                setA11yOpen(true);
-              }}
-              aria-label="Open accessibility options"
-              data-testid="button-open-a11y-mobile"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-sidebar-foreground/80 hover:bg-white/10 transition"
+              onClick={() => openA11y('desktop_topbar')}
+              aria-label="Open accessibility center"
+              title="Accessibility center"
+              className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground"
             >
               <Accessibility className="h-4 w-4" />
             </button>
-            <Link
-              href="/settings"
-              aria-label="Settings"
-              className={cn(
-                'flex h-8 w-8 items-center justify-center rounded-full transition',
-                loc === '/settings' ? 'text-sidebar-primary' : 'text-sidebar-foreground/75 hover:bg-white/10',
-              )}
-            >
-              <Settings2 className="h-4 w-4" />
-            </Link>
-            {user && (
+
+            <div ref={profileRef} className="relative">
               <button
                 type="button"
-                onClick={() => void logout()}
-                disabled={isSigningOut}
-                aria-label="Sign out"
-                data-testid="button-signout-mobile"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-sidebar-foreground/75 hover:bg-white/10 transition disabled:opacity-50"
+                onClick={() => setProfileOpen((v) => !v)}
+                aria-expanded={profileOpen}
+                aria-haspopup="menu"
+                data-testid="button-profile-menu"
+                className="flex items-center gap-2 rounded-full border border-border/70 bg-background/50 py-1 pe-2 ps-1 transition hover:border-accent/60"
               >
-                <LogOut className="h-4 w-4" />
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                  {user?.name?.trim()?.[0]?.toUpperCase() ?? <UserRound className="h-4 w-4" />}
+                </span>
+                <span className="hidden max-w-[8rem] truncate text-xs font-medium lg:block">{user?.name ?? 'Guest'}</span>
+                <ChevronDown className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform', profileOpen && 'rotate-180')} />
               </button>
-            )}
+              <AnimatePresence>
+                {profileOpen && user && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                    transition={{ duration: 0.16 }}
+                    role="menu"
+                    className="glass-panel absolute end-0 top-full z-40 mt-2 w-60 overflow-hidden rounded-2xl p-1.5"
+                  >
+                    <div className="rounded-xl px-3 py-2">
+                      <div className="truncate text-sm font-medium">{user.name}</div>
+                      <div className="truncate text-xs text-muted-foreground">{user.email}</div>
+                    </div>
+                    <Link
+                      href="/settings"
+                      role="menuitem"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition hover:bg-muted"
+                    >
+                      <Settings2 className="h-4 w-4 text-accent" /> Settings
+                    </Link>
+                    <Link
+                      href="/portal"
+                      role="menuitem"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition hover:bg-muted"
+                    >
+                      <Building2 className="h-4 w-4 text-accent" /> Committee portal
+                    </Link>
+                    <div className="my-1 h-px bg-border/80" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => void logout()}
+                      disabled={isSigningOut}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition hover:bg-muted disabled:opacity-50"
+                    >
+                      <LogOut className="h-4 w-4 text-accent" /> {isSigningOut ? 'Signing out…' : 'Sign out'}
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Main Content with smooth Framer Motion page transitions */}
-      <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 px-5 pt-5 pb-24 md:px-12 md:py-12 max-w-6xl focus:outline-none">
-        <AnimatePresence mode="wait">
+        {/* Mobile glass header */}
+        <header className="sticky top-0 z-40 px-3 pt-3 md:hidden">
+          <div className="glass-dark flex items-center justify-between rounded-2xl px-3 py-2 text-sidebar-foreground">
+            <Link href="/" className="flex items-center gap-2">
+              <Crescent className="h-6 w-6 text-sidebar-primary" />
+              <span className="font-display text-lg tracking-tight">Sakinah</span>
+            </Link>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={readCurrentPage}
+                aria-label={speaking ? 'Stop reading page aloud' : 'Read page aloud'}
+                aria-keyshortcuts="Alt+R"
+                title={speaking ? 'Stop reading (Alt+R)' : 'Read this page aloud (Alt+R)'}
+                data-testid="button-read-aloud-mobile"
+                className={cn(
+                  'flex h-9 w-9 items-center justify-center rounded-full transition',
+                  speaking ? 'bg-sidebar-primary text-sidebar-primary-foreground' : 'text-sidebar-foreground/80 hover:bg-white/10',
+                )}
+              >
+                {speaking ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setMobileMenuOpen(true);
+                }}
+                aria-label="Open menu"
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-drawer"
+                data-testid="button-open-menu-mobile"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-sidebar-foreground/85 transition hover:bg-white/10"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Main Content with smooth Framer Motion page transitions */}
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-5 pt-5 pb-28 focus:outline-none md:px-8 md:pt-6 md:pb-12 lg:px-8"
+        >
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={loc}
+              initial={settings.reducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={settings.reducedMotion ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {children}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+      </div>
+
+      {/* ---------------- Mobile glass drawer (all sections) ---------------- */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
           <motion.div
-            key={loc}
-            initial={settings.reducedMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={settings.reducedMotion ? undefined : { opacity: 0, y: -6 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[75] md:hidden"
           >
-            {children}
-          </motion.div>
-        </AnimatePresence>
-      </main>
+            <button
+              type="button"
+              aria-label="Close menu"
+              onClick={closeMobileMenu}
+              className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            />
+            <motion.aside
+              id="mobile-drawer"
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+              className="glass-dark absolute inset-y-0 start-0 flex w-[86%] max-w-sm flex-col overflow-y-auto rounded-e-3xl p-5 text-sidebar-foreground"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Main menu"
+            >
+              <div className="flex items-center justify-between">
+                <Link href="/" onClick={closeMobileMenu} className="flex items-center gap-2.5">
+                  <Crescent className="h-7 w-7 text-sidebar-primary" />
+                  <div>
+                    <div className="font-display text-xl leading-none">Sakinah</div>
+                    <div className="mt-1 text-[10px] uppercase tracking-[0.22em] opacity-60">{t.brandSub}</div>
+                  </div>
+                </Link>
+                <button
+                  type="button"
+                  aria-label="Close menu"
+                  onClick={closeMobileMenu}
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-sidebar-foreground/80 transition hover:bg-white/10"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
 
-      {/* Compact, Transparent Instagram-style Bottom Navigation Bar — NO boxed rectangle on click */}
+              <label className="mt-5 flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 focus-within:border-sidebar-primary/60">
+                <Search className="h-4 w-4 shrink-0 text-sidebar-primary" aria-hidden />
+                <input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && searchResults[0]) goTo(searchResults[0].href);
+                  }}
+                  placeholder="Search pages…"
+                  aria-label="Search pages"
+                  className="w-full bg-transparent text-sm outline-none placeholder:text-sidebar-foreground/50"
+                />
+              </label>
+
+              <nav className="mt-5 flex flex-col gap-1" aria-label="All sections">
+                {(search.trim() ? searchResults : navItems).map((n) => {
+                  const active = isActive(n.href);
+                  return (
+                    <Link
+                      key={n.href}
+                      href={n.href}
+                      onClick={closeMobileMenu}
+                      aria-current={active ? 'page' : undefined}
+                      data-testid={`drawer-nav-${n.href === '/' ? 'today' : n.href.slice(1)}`}
+                      className={cn(
+                        'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition',
+                        active ? 'bg-white/10 text-sidebar-primary ring-1 ring-inset ring-white/10' : 'text-sidebar-foreground/80 hover:bg-white/5',
+                      )}
+                    >
+                      <n.icon className="h-[18px] w-[18px] shrink-0" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{n.label}</span>
+                        <span className="block truncate text-[11px] opacity-55">{n.desc}</span>
+                      </span>
+                      {active && <Check className="h-4 w-4" />}
+                    </Link>
+                  );
+                })}
+                {search.trim() && !searchResults.length && (
+                  <p className="px-3 py-4 text-sm opacity-70">No pages match “{search}”.</p>
+                )}
+              </nav>
+
+              <div className="mt-6 border-t border-white/10 pt-4">
+                <div className="px-1 pb-2 text-[10px] font-semibold uppercase tracking-[0.22em] opacity-45">Comfort &amp; access</div>
+                <label className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-xs">
+                  <Globe className="h-4 w-4 shrink-0 text-sidebar-primary" />
+                  <select
+                    aria-label="Choose language"
+                    value={lang}
+                    onChange={(e) => {
+                      const next = e.target.value as LangCode;
+                      setLang(next);
+                      trackEvent('language_changed', { language: next });
+                    }}
+                    data-testid="select-language-mobile"
+                    className="w-full cursor-pointer bg-transparent text-xs outline-none"
+                  >
+                    {LANGUAGES.map((l) => (
+                      <option key={l.code} value={l.code} className="bg-sidebar text-sidebar-foreground">
+                        {l.native} ({l.label})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => openSign('mobile_drawer')}
+                  data-testid="button-open-sign-mobile"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-xs text-sidebar-foreground/85 transition hover:bg-white/8"
+                >
+                  <Hand className="h-4 w-4 text-sidebar-primary" /> <span>{t.signLanguage}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openA11y('mobile_drawer')}
+                  data-testid="button-open-a11y-mobile"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-xs text-sidebar-foreground/85 transition hover:bg-white/8"
+                >
+                  <Accessibility className="h-4 w-4 text-sidebar-primary" /> <span>{t.a11yCenter}</span>
+                </button>
+              </div>
+
+              {user && (
+                <div className="mt-auto space-y-2 pt-5">
+                  <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
+                    <div className="truncate text-sm font-medium">{user.name}</div>
+                    <div className="mt-0.5 truncate text-[11px] opacity-65">{user.email}</div>
+                    <button
+                      type="button"
+                      onClick={() => void logout()}
+                      disabled={isSigningOut}
+                      data-testid="button-signout-mobile"
+                      className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium transition hover:bg-white/10 disabled:opacity-50"
+                    >
+                      <LogOut className="h-3.5 w-3.5 text-sidebar-primary" />
+                      {isSigningOut ? 'Signing out…' : 'Sign out'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ---------------- Mobile floating glass tab bar ---------------- */}
       <nav
         aria-label="Primary mobile navigation"
-        className="md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2.5rem)] max-w-[310px] rounded-full bg-sidebar/55 backdrop-blur-2xl text-sidebar-foreground border border-white/15 shadow-[0_8px_28px_-8px_rgba(17,19,39,0.42)] px-3 py-1"
+        className="glass-dark fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-50 w-[calc(100%-2.5rem)] max-w-[330px] -translate-x-1/2 rounded-full px-2.5 py-1.5 text-sidebar-foreground md:hidden"
       >
         <div className="grid grid-cols-5 items-center">
           {mobileItems.map((n) => {
-            const active = loc === n.href;
+            const active = isActive(n.href);
             return (
               <Link
                 key={n.href}
@@ -353,35 +758,38 @@ export function Shell({ children }: { children: ReactNode }) {
                 aria-label={n.label}
                 aria-current={active ? 'page' : undefined}
                 data-testid={`mobile-nav-${n.href === '/' ? 'today' : n.href.slice(1)}`}
-                className="relative flex flex-col items-center justify-center py-1.5 select-none focus:outline-none"
+                className="relative flex select-none flex-col items-center justify-center py-1 focus:outline-none"
               >
                 <motion.div
-                  animate={{
-                    scale: active ? 1.16 : 1,
-                    y: active ? -1 : 0,
-                  }}
-                  whileTap={{ scale: 0.78 }}
-                  transition={{ type: 'spring', stiffness: 520, damping: 22 }}
-                  className={cn(
-                    'flex flex-col items-center justify-center transition-colors',
-                    active
-                      ? 'text-sidebar-primary drop-shadow-[0_0_8px_rgba(232,148,74,0.55)]'
-                      : 'text-sidebar-foreground/70 hover:text-sidebar-foreground',
-                  )}
+                  whileTap={{ scale: 0.86 }}
+                  transition={{ type: 'spring', stiffness: 520, damping: 24 }}
+                  className="relative flex flex-col items-center px-3.5 py-0.5"
                 >
-                  <n.icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.4 : 1.75} />
-                </motion.div>
-                <div className="mt-0.5 flex h-3 items-center justify-center">
-                  {active ? (
+                  {active && (
                     <motion.span
-                      layoutId="ig-bottom-nav-dot"
-                      transition={{ type: 'spring', stiffness: 520, damping: 28 }}
-                      className="h-1 w-1 rounded-full bg-sidebar-primary"
+                      layoutId="mobile-nav-pill"
+                      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                      className="absolute inset-0 rounded-full bg-white/12 ring-1 ring-inset ring-white/10"
+                      aria-hidden
                     />
-                  ) : (
-                    <span className="text-[9px] leading-none tracking-wide opacity-90">{n.short}</span>
                   )}
-                </div>
+                  <n.icon
+                    className={cn(
+                      'relative transition-colors',
+                      active ? 'text-sidebar-primary drop-shadow-[0_0_8px_rgba(232,148,74,0.55)]' : 'text-sidebar-foreground/70',
+                    )}
+                    size={20}
+                    strokeWidth={active ? 2.4 : 1.8}
+                  />
+                  <span
+                    className={cn(
+                      'relative mt-0.5 text-[9px] leading-none tracking-wide transition-colors',
+                      active ? 'font-medium text-sidebar-primary' : 'text-sidebar-foreground/70',
+                    )}
+                  >
+                    {n.short}
+                  </span>
+                </motion.div>
               </Link>
             );
           })}
@@ -672,17 +1080,20 @@ function ToggleRow({
   );
 }
 
-export function PageHead({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {
+export function PageHead({ eyebrow, title, sub, action }: { eyebrow: string; title: string; sub?: string; action?: ReactNode }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="mb-8 md:mb-10"
+      className="mb-8 flex flex-col gap-4 md:mb-10 md:flex-row md:items-end md:justify-between"
     >
-      <div className="text-[11px] uppercase tracking-[0.3em] text-accent font-medium">{eyebrow}</div>
-      <h1 className="font-display text-4xl md:text-5xl mt-2">{title}</h1>
-      {sub && <p className="text-muted-foreground mt-3 max-w-xl">{sub}</p>}
+      <div>
+        <div className="text-[11px] uppercase tracking-[0.3em] text-accent font-medium">{eyebrow}</div>
+        <h1 className="font-display text-4xl md:text-5xl mt-2 text-balance">{title}</h1>
+        {sub && <p className="text-muted-foreground mt-3 max-w-xl">{sub}</p>}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
     </motion.div>
   );
 }

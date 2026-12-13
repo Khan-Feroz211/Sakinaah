@@ -15,3 +15,6 @@ pgdata/
 # Editor / OS noise
 .DS_Store
 Thumbs.db
+
+# Local screenshot previews
+.preview/
